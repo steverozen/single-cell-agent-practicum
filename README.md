@@ -1,4 +1,6 @@
-# Single-cell agent practicum
+# Single-cell agent practicum (DRAFT)
+
+**DRAFT.** This practicum is being tested. The handouts, scripts and data may change, and some handouts still have unfilled instructor placeholders.
 
 A practicum in checking a coding agent's analysis of single-cell data. Participants give a coding agent, such as Claude Code, Codex, OpenCode or agy, a collaborator's CITE-seq data from multiple sclerosis (MS) patients and healthy controls, with a request to compare MS with controls. The agent writes a summary that reads well. The participants' job is to find out which of its claims hold up.
 
@@ -44,4 +46,4 @@ Each handout has the prompts to copy into the agent, a project instructions file
 
 ## Status
 
-This repository is a draft, and private. NCBI's terms allow redistributing the GEO data, as [`data/README.md`](data/README.md) describes.
+This repository is a draft. NCBI's terms allow redistributing the GEO data, as [`data/README.md`](data/README.md) describes.

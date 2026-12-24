@@ -6,7 +6,7 @@ The practicum uses the 16 blood (PBMC) samples, from 12 MS patients and 4 health
 
 ## Terms
 
-NCBI places no restrictions on the use or distribution of the data in its molecular databases, which include gene expression data. It does not accept data whose submitters ask for limits on reuse or redistribution. Submitters may still claim patent, copyright, or other rights in their data. See "Molecular Data Usage" in NCBI's Policies and Disclaimers, https://www.ncbi.nlm.nih.gov/home/about/policies/. When you use the data, cite the GEO series and the paper above.
+NCBI places no restrictions on the use or distribution of the data in its molecular databases, which include gene expression data. It does not accept data whose submitters ask for limits on reuse or redistribution. Submitters may still claim patent, copyright, or other rights in their data, and NCBI does not judge such claims. See the GEO Disclaimer, https://www.ncbi.nlm.nih.gov/geo/info/disclaimer.html, and "Molecular Data Usage" in NCBI's Policies and Disclaimers, https://www.ncbi.nlm.nih.gov/home/about/policies/. The summary of GSE345981 claims no such rights (checked 2026-12-24). When you use the data, cite the GEO series and the paper above.
 
 ## Changes from GEO
 
