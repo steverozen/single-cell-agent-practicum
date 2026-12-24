@@ -44,4 +44,4 @@ Each handout has the prompts to copy into the agent, a project instructions file
 
 ## Status
 
-This repository is a draft, and private. Before it is made public, check the terms for redistributing the GEO data.
+This repository is a draft, and private. NCBI's terms allow redistributing the GEO data, as [`data/README.md`](data/README.md) describes.
