@@ -18,21 +18,11 @@ Each handout has the prompts to copy into the agent, a project instructions file
 
 ## Setup
 
-1. Install Podman or Docker, and build the container image, which takes about 10 minutes and 8.5 GB of disk:
-
-   ```bash
-   podman build -t agentic-sc container/
-   ```
-
-   [`container/README.md`](container/README.md) says what is in the image and how to run agy in it.
-
-2. For the low-quota version, run `scripts/make-after-qc.sh` once, which takes about 11 minutes. It rebuilds `data/after-qc/results/stage1_filtered.rds` from the `.h5` files, because at 178 MB it is too large to keep on GitHub.
-
-3. Copy the starting folder for the version to a new project folder outside this repository, and start the agent there, as the handout describes. Outside the repository, the agent cannot read the handouts or the notes on where the data come from.
+[`handouts/setup.md`](handouts/setup.md) is the setup sheet for all three versions, for participants to follow before the session. It covers the computer requirements, getting this repository, building the container image, making the project folder outside the repository, and a test that the container and the agent work.
 
 ## Contents
 
-- `handouts/`: one handout for each version.
+- `handouts/`: the setup sheet, `setup.md`, and one handout for each version. Text that several of them share, such as the command that starts the container, is in `handouts/shared/`. Edit it there, then run `scripts/sync-handouts.py`, which copies it into each file that uses it, because GitHub's markdown cannot include one file in another.
 - `container/`: the `Containerfile` for the image, with R 4.6, Seurat 6.0.1, Claude Code, OpenCode and Codex, and its README.
 - `data/raw/`: the 16 Cell Ranger `.h5` files, one per donor, and `samples.csv`, 142 MB in all.
 - `data/after-qc/`: the starting folder for the low-quota version. It holds the quality control script, its report, and its summary table and plots. An agent (Gemini 4 in agy) wrote them from `data/raw` in one of our trials. `scripts/make-after-qc.sh` builds the filtered object.

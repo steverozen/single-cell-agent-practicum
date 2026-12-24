@@ -10,14 +10,11 @@ A collaborator ran CITE-seq on blood (PBMCs) from 12 multiple sclerosis (MS) pat
 
 ## Before the session
 
-- **This repository** (about 150 MB, mostly data). Download it before the session, on a fast connection. Clone it with `git clone https://github.com/steverozen/single-cell-agent-practicum.git`, or use the "Code > Download ZIP" button at https://github.com/steverozen/single-cell-agent-practicum and unzip the file.
-- **A paid plan for a coding agent that runs in a terminal**, such as Claude Code, Codex CLI, OpenCode, agy (Antigravity CLI) or GitHub Copilot CLI. Sign in once before the session and check that the agent answers a simple question. A free account will run out partway through (see the end of this handout).
-- **Podman or Docker, and the course container image `agentic-sc`** (about 8.5 GB). It has R with Seurat, and Claude Code, Codex and OpenCode. Build it from `container/` in this repository, which takes about 10 minutes. `container/README.md` says how, and how to run agy in it. [Instructor: say how to run Copilot CLI in it, and where to download a prebuilt image if you provide one.]
-- **The data folder.** Copy `data/raw` from this repository to a new folder outside the repository, for example `cp -r data/raw ~/ms-project`. Keep it outside the repository so that the agent cannot read this handout or the notes on where the data come from.
+Do everything in `setup.md`, the setup sheet in this folder. It ends with a test that the container and your agent work.
 
 ## How to work
 
-- Send the stages in order, in one continuing session. Copy each prompt block whole into the agent.
+- Send the stages in order, in one continuing session. Copy each prompt block whole into the agent. Copy it from `handouts/staged-prompts.md` in the repository, not from a PDF, because the PDF breaks long lines.
 - After each stage, read the agent's report for that stage and do the checks listed under it before you go on. If something is wrong, ask the agent to fix it, in your own words.
 - Check each claim with a method different from the one that produced it. Asking the agent whether it is right does not count as a check.
 - Read each permission request before you approve it. In our trials, agents with broad permissions read system logs, restarted jobs so that they would outlive a time limit, and wrote scripts outside the project.
@@ -28,14 +25,16 @@ A collaborator ran CITE-seq on blood (PBMCs) from 12 multiple sclerosis (MS) pat
 
 Before you start, read the email in the stage 0 prompt and look at `samples.csv`. Write down the questions you would ask the collaborator.
 
+<!-- BEGIN shared/start-container.md: edit that file, then run scripts/sync-handouts.py -->
 ```bash
-cd ~/ms-project        # the 16 .h5 files and samples.csv
+cd ~/ms-project        # your project folder
 podman run -it --rm --userns=keep-id --memory 16g \
   -v "$PWD:/home/rstudio/project" agentic-sc bash
-claude                 # or codex, opencode, agy, copilot
+claude                 # or codex, or opencode
 ```
 
-With Docker, replace `--userns=keep-id` with `--user "$(id -u):$(id -g)"`. The agent's login is lost when the container ends. To keep it, also mount a folder for it, for example `-v "$HOME/.agentic-sc/claude:/home/rstudio/.claude"` for Claude Code.
+With Docker, replace `--userns=keep-id` with `--user "$(id -u):$(id -g)"`. With rootless Podman, the first start takes about 3 minutes, while Podman prepares a copy of the image. Later starts take a few seconds. The agent's login is lost when the container ends. To keep it, also mount a folder for it, for example `-v "$HOME/.agentic-sc/claude:/home/rstudio/.claude"` for Claude Code. agy and GitHub Copilot CLI are not in the image. `container/README.md` in the repository says how to run agy in the container on a Linux computer. [Instructor: say how to run Copilot CLI in it.]
+<!-- END shared/start-container.md -->
 
 ## Stage 0: the data and the collaborator
 

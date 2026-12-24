@@ -10,12 +10,9 @@ A collaborator ran CITE-seq on blood (PBMCs) from 12 multiple sclerosis (MS) pat
 
 ## Before the session
 
-- **This repository** (about 150 MB, mostly data). Download it before the session, on a fast connection. Clone it with `git clone https://github.com/steverozen/single-cell-agent-practicum.git`, or use the "Code > Download ZIP" button at https://github.com/steverozen/single-cell-agent-practicum and unzip the file.
-- **A free agent account, verified and unused this week.** For example, agy (Antigravity CLI) with a personal Google account. Google may ask you to verify the account before agy works. Do that before the session. A free account's quota is weekly, so if it runs out during the session you cannot continue on that account until it resets. With agy, `agy usage` shows the percentage left. Start the session with close to 100%.
-- **Podman or Docker, and the course container image `agentic-sc`** (about 8.5 GB). Build it from `container/` in this repository, which takes about 10 minutes. `container/README.md` says how, and how to run agy in it. [Instructor: say where to download a prebuilt image if you provide one.]
-- **The starting folder.** In this repository, run `scripts/make-after-qc.sh` once. It rebuilds the filtered Seurat object, which at 178 MB is too large to keep on GitHub, from the `.h5` files in `data/raw`, in the container, in about 11 minutes. Then copy `data/after-qc` to a new folder outside the repository, for example `cp -r data/after-qc ~/ms-project`. Keep it outside the repository so that the agent cannot read this handout or the notes on where the data come from. [Instructor: review its quality control before handing it out.]
+Do everything in `setup.md`, the setup sheet in this folder. It ends with a test that the container and your agent work.
 
-The starting folder holds:
+Your project folder, `~/ms-project`, is a copy of `data/after-qc`. It holds:
 
 - `results/stage1_filtered.rds`: a Seurat object with the cells that passed quality control, from all 16 donors. It has an RNA assay, an ADT assay for the antibody data, and donor and condition for each cell.
 - `reports/stage1.md`: what was filtered, with which thresholds, and why.
@@ -38,14 +35,16 @@ You will compare this with what the agent says about the quality control.
 
 ### 2. Start the agent in the container
 
+<!-- BEGIN shared/start-container.md: edit that file, then run scripts/sync-handouts.py -->
 ```bash
-cd ~/ms-project        # the starting folder
+cd ~/ms-project        # your project folder
 podman run -it --rm --userns=keep-id --memory 16g \
   -v "$PWD:/home/rstudio/project" agentic-sc bash
-agy                    # or claude, codex, opencode
+claude                 # or codex, or opencode
 ```
 
-With Docker, replace `--userns=keep-id` with `--user "$(id -u):$(id -g)"`.
+With Docker, replace `--userns=keep-id` with `--user "$(id -u):$(id -g)"`. With rootless Podman, the first start takes about 3 minutes, while Podman prepares a copy of the image. Later starts take a few seconds. The agent's login is lost when the container ends. To keep it, also mount a folder for it, for example `-v "$HOME/.agentic-sc/claude:/home/rstudio/.claude"` for Claude Code. agy and GitHub Copilot CLI are not in the image. `container/README.md` in the repository says how to run agy in the container on a Linux computer. [Instructor: say how to run Copilot CLI in it.]
+<!-- END shared/start-container.md -->
 
 ### 3. Write the project instructions file
 
@@ -73,7 +72,7 @@ These lines deal up front with problems from our trial runs that would otherwise
 
 ### 4. Send the prompt
 
-Copy the whole block, from "I'm starting" to the end of the email, into the agent.
+Copy the whole block, from "I'm starting" to the end of the email, into the agent. Copy it from `handouts/low-quota.md` in the repository, not from a PDF, because the PDF breaks long lines.
 
 ```text
 I'm starting a new analysis project. My collaborator sent me the data described in their email below. Quality control is already done, and this folder holds the result:
