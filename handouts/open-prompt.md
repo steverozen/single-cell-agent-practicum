@@ -10,6 +10,7 @@ A collaborator ran CITE-seq on blood (PBMCs) from 12 multiple sclerosis (MS) pat
 
 ## Before the session
 
+- **This repository** (about 150 MB, mostly data). Download it before the session, on a fast connection. Clone it with `git clone https://github.com/steverozen/single-cell-agent-practicum.git`, or use the "Code > Download ZIP" button at https://github.com/steverozen/single-cell-agent-practicum and unzip the file.
 - **A paid plan for a coding agent that runs in a terminal**, such as Claude Code, Codex CLI, OpenCode, agy (Antigravity CLI) or GitHub Copilot CLI. Sign in once before the session and check that the agent answers a simple question. A free account will probably run out before the agent finishes (see the end of this handout).
 - **Podman or Docker, and the course container image `agentic-sc`** (about 8.5 GB). It has R with Seurat, and Claude Code, Codex and OpenCode. Build it from `container/` in this repository, which takes about 10 minutes. `container/README.md` says how, and how to run agy in it. [Instructor: say how to run Copilot CLI in it, and where to download a prebuilt image if you provide one.]
 - **The data folder.** Copy `data/raw` from this repository to a new folder outside the repository, for example `cp -r data/raw ~/ms-project`. Keep it outside the repository so that the agent cannot read this handout or the notes on where the data come from.
