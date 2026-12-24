@@ -14,15 +14,11 @@ It was written for the Duke Discovery AI: AI for Science Practicum.
 | Open prompt | [`handouts/open-prompt.md`](handouts/open-prompt.md) | Paid | `data/raw`: the 16 `.h5` files | The whole analysis and a Quarto report, in one request | 20 to 122 minutes |
 | Staged prompts | [`handouts/staged-prompts.md`](handouts/staged-prompts.md) | Paid | `data/raw`: the 16 `.h5` files | The same analysis in eight requests, with checks after each | 42 to 266 minutes |
 
-Each handout has the prompts to copy into the agent, a project instructions file for the agent, the checks to do on the agent's results, and cautions from our trial runs.
-
-## Setup
-
-[`handouts/setup.md`](handouts/setup.md) is the setup sheet for all three versions, for participants to follow before the session. It covers the computer requirements, getting this repository, building the container image, making the project folder outside the repository, and a test that the container and the agent work.
+Each handout has two parts. Part 1, the setup, is for participants to do before the session. It covers the computer requirements, getting this repository, building the container image, making the project folder outside the repository, and a test that the container and the agent work. Part 2, the exercise, has the prompts to copy into the agent, a project instructions file for the agent, the checks to do on the agent's results, and cautions from our trial runs.
 
 ## Contents
 
-- `handouts/`: the setup sheet, `setup.md`, and one handout for each version. Text that several of them share, such as the command that starts the container, is in `handouts/shared/`. Edit it there, then run `scripts/sync-handouts.py`, which copies it into each file that uses it, because GitHub's markdown cannot include one file in another.
+- `handouts/`: one handout for each version. Text that several of them share, such as most of the setup and the command that starts the container, is in `handouts/shared/`. Edit it there, then run `scripts/sync-handouts.py`, which copies it into each file that uses it, because GitHub's markdown cannot include one file in another. `scripts/make-pdfs.sh` makes a PDF of each handout in `build/pdf/`, to email to participants.
 - `container/`: the `Containerfile` for the image, with R 4.6, Seurat 6.0.1, Claude Code, OpenCode and Codex, and its README.
 - `data/raw/`: the 16 Cell Ranger `.h5` files, one per donor, and `samples.csv`, 142 MB in all.
 - `data/after-qc/`: the starting folder for the low-quota version. It holds the quality control script, its report, and its summary table and plots. An agent (Gemini 4 in agy) wrote them from `data/raw` in one of our trials. `scripts/make-after-qc.sh` builds the filtered object.

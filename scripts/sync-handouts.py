@@ -4,13 +4,15 @@
 GitHub's markdown has no include, so each handout keeps its own copy of
 the shared text, between markers like these:
 
-  <!-- BEGIN shared/computer-requirements.md: edit that file, then run scripts/sync-handouts.py -->
+  <!-- BEGIN shared/start-command.md: edit that file, then run scripts/sync-handouts.py -->
   ...
-  <!-- END shared/computer-requirements.md -->
+  <!-- END shared/start-command.md -->
 
 This script replaces the text between each pair of markers with the
-current content of the file the markers name. Edit the file in
-handouts/shared/, never the copy in a handout.
+current content of the file the markers name. A shared file can itself
+hold markers (setup-start-test.md holds start-command.md), so the copies
+are filled in recursively, and the shared files are updated too. Edit the
+file in handouts/shared/, never the copy in a handout.
 
   scripts/sync-handouts.py          update the handouts
   scripts/sync-handouts.py --check  exit 1 if a handout is out of date
@@ -27,11 +29,18 @@ BLOCK = re.compile(
 )
 
 
-def fill(match):
-    text = (HANDOUTS / match.group(2)).read_text()
-    if not text.endswith("\n"):
-        text += "\n"
-    return match.group(1) + text + match.group(4)
+def expand(text, depth=0):
+    """Fill every pair of markers in text, recursively."""
+    if depth > 5:
+        sys.exit("Shared files include each other too deeply (a loop?)")
+
+    def fill(match):
+        shared = expand((HANDOUTS / match.group(2)).read_text(), depth + 1)
+        if not shared.endswith("\n"):
+            shared += "\n"
+        return match.group(1) + shared + match.group(4)
+
+    return BLOCK.sub(fill, text)
 
 
 def main():
@@ -40,11 +49,12 @@ def main():
                         help="report out-of-date handouts and exit 1, without changing them")
     args = parser.parse_args()
     stale = []
-    for path in sorted(HANDOUTS.glob("*.md")):
+    paths = sorted(HANDOUTS.glob("shared/*.md")) + sorted(HANDOUTS.glob("*.md"))
+    for path in paths:
         old = path.read_text()
-        new = BLOCK.sub(fill, old)
+        new = expand(old)
         if new != old:
-            stale.append(path.name)
+            stale.append(path.relative_to(HANDOUTS).as_posix())
             if not args.check:
                 path.write_text(new)
     verb = "Out of date" if args.check else "Updated"

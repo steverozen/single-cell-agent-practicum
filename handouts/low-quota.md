@@ -4,15 +4,13 @@ This version is for participants with a free agent account, whose quota is small
 
 The aim of the practicum is to practice checking an agent's analysis. The agent will write a summary that reads well. Your job is to find out which of its claims hold up.
 
+This handout has two parts. Part 1 sets up your computer. Do it before the session. Part 2 is the exercise, which you do at the session.
+
 ## The data
 
 A collaborator ran CITE-seq on blood (PBMCs) from 12 multiple sclerosis (MS) patients and 4 healthy controls. CITE-seq measures RNA and, in the same cells, 42 surface proteins tagged with antibodies. The core facility ran Cell Ranger, which gave one count file per donor. The collaborator's email is part of the prompt below.
 
-## Before the session
-
-Do everything in `setup.md`, the setup sheet in this folder. It ends with a test that the container and your agent work.
-
-Your project folder, `~/ms-project`, is a copy of `data/after-qc`. It holds:
+Your project folder, `~/ms-project`, which you make in Part 1, is a copy of `data/after-qc`. It holds:
 
 - `results/stage1_filtered.rds`: a Seurat object with the cells that passed quality control, from all 16 donors. It has an RNA assay, an ADT assay for the antibody data, and donor and condition for each cell.
 - `reports/stage1.md`: what was filtered, with which thresholds, and why.
@@ -21,7 +19,86 @@ Your project folder, `~/ms-project`, is a copy of `data/after-qc`. It holds:
 
 The quality control was done by an agent (Gemini 4 in agy) and kept 57,015 of 74,140 cells.
 
-## Steps
+## Part 1: Set up before the session
+
+<!-- BEGIN shared/setup-intro.md: edit that file, then run scripts/sync-handouts.py -->
+Do these steps before the session, on the computer you will use. Most of the time goes to downloading and building the container image. The last step tests that the container and your agent work. If a step fails, tell the instructor before the session.
+
+### What you need
+
+- **A computer with 32 GB of memory and at least 25 GB of free disk space.** The container may use up to 16 GB of memory, and the agents' project folders in our trials reached 7.4 GB. On a Mac, Podman Desktop and Docker Desktop run containers in a virtual machine. In its settings, give it at least 18 GB of memory. On Windows, the virtual machine is WSL 2's (see below). We have tested the container only on Linux computers with Intel or AMD processors. If your computer does not meet these requirements, tell the instructor before the session. [Instructor: say which alternatives you offer, such as a GitHub Codespace, or the Duke Compute Cluster for Duke users.]
+- **Podman or Docker.** On a Mac, that means Podman Desktop or Docker Desktop.
+- **On Windows, WSL 2 with Ubuntu.** Our image is a Linux container, so on Windows it runs in WSL 2, the Windows Subsystem for Linux. Run every command in this handout in the Ubuntu terminal, not in PowerShell. Install Docker Desktop and turn on its WSL integration for Ubuntu, or install Podman inside Ubuntu. Clone the repository into your Ubuntu home folder, not under `/mnt/c/`, because the container reads files on the Windows disk slowly. WSL 2 gets only part of the computer's memory. If the container's 16 GB does not fit, raise the limit with a `memory=` line under `[wsl2]` in the file `.wslconfig` in your Windows user folder, then run `wsl --shutdown` and reopen Ubuntu. We have not yet tested these steps on Windows.
+- **git**, unless you download the repository as a ZIP file.
+  <!-- END shared/setup-intro.md -->
+- **A free account for a coding agent that runs in a terminal**, verified and unused this week, for example agy with a personal Google account. Google may ask you to verify the account before agy works. A free account's quota is weekly, so if it runs out during the session you cannot continue on that account until it resets. With agy, `agy usage` shows the percentage left. Start the session with close to 100%.
+
+<!-- BEGIN shared/setup-repo-image.md: edit that file, then run scripts/sync-handouts.py -->
+### 1. Get the repository
+
+The repository is about 150 MB, mostly data, so download it on a fast connection. Clone it:
+
+```bash
+git clone https://github.com/steverozen/single-cell-agent-practicum.git
+cd single-cell-agent-practicum
+```
+
+Or use the "Code > Download ZIP" button at https://github.com/steverozen/single-cell-agent-practicum, unzip the file, and go into its folder.
+
+### 2. Build the container image
+
+From the repository folder:
+
+```bash
+podman build -t agentic-sc container/
+# With Docker: docker build -t agentic-sc container/
+```
+
+The image has R with Seurat, and Claude Code, Codex and OpenCode. It is about 8.5 GB. On our Linux laptop the first build took about 10 minutes, most of it downloading. `container/README.md` has more detail. [Instructor: say where to download a prebuilt image if you provide one.]
+<!-- END shared/setup-repo-image.md -->
+
+### 3. Make the project folder
+
+Make it outside the repository, so that the agent cannot read this handout or the notes on where the data come from. From the repository folder:
+
+```bash
+scripts/make-after-qc.sh   # with Docker: scripts/make-after-qc.sh --engine docker
+cp -r data/after-qc ~/ms-project
+```
+
+In about 11 minutes, the script rebuilds the filtered Seurat object, which at 178 MB is too large to keep on GitHub, from the `.h5` files in `data/raw`. [Instructor: review its quality control before handing it out.]
+
+<!-- BEGIN shared/setup-start-test.md: edit that file, then run scripts/sync-handouts.py -->
+### 4. Start the container and the agent
+
+<!-- BEGIN shared/start-command.md: edit that file, then run scripts/sync-handouts.py -->
+```bash
+cd ~/ms-project        # your project folder
+podman run -it --rm --userns=keep-id --memory 16g \
+  -v "$PWD:/home/rstudio/project" agentic-sc bash
+claude                 # or codex, or opencode
+```
+<!-- END shared/start-command.md -->
+
+With Docker, replace `--userns=keep-id` with `--user "$(id -u):$(id -g)"`. With rootless Podman, the first start takes about 3 minutes, while Podman prepares a copy of the image. Later starts take a few seconds. The agent's login is lost when the container ends. To keep it, for Claude Code, make a folder for it once with `mkdir -p ~/.agentic-sc/claude`, and add `-v "$HOME/.agentic-sc/claude:/home/rstudio/.claude"` to the `podman run` command. Podman refuses to start if the folder does not exist. agy and GitHub Copilot CLI are not in the image. `container/README.md` in the repository says how to run agy in the container on a Linux computer. [Instructor: say how to run Copilot CLI in it.]
+
+Sign in to the agent the first time it starts.
+
+### 5. Test
+
+Leave the agent (in Claude Code, type `/exit`), and run these in the container:
+
+```bash
+Rscript -e 'packageVersion("Seurat")'   # should print 6.0.1
+cat /sys/fs/cgroup/memory.max          # should print 17179869184 (16 GB)
+```
+
+Then start the agent again and ask it: "What files are in this folder?" It should list the files in your project folder. Leave the agent and type `exit` to leave the container.
+
+Do not start Part 2 yet. With a free account, check that `agy usage` still shows close to 100% left.
+<!-- END shared/setup-start-test.md -->
+
+## Part 2: The exercise, at the session
 
 ### 1. Read the quality control report yourself (10 minutes)
 
@@ -35,16 +112,16 @@ You will compare this with what the agent says about the quality control.
 
 ### 2. Start the agent in the container
 
-<!-- BEGIN shared/start-container.md: edit that file, then run scripts/sync-handouts.py -->
+Start it the same way as in Part 1, step 4, with the login folder if you added one:
+
+<!-- BEGIN shared/start-command.md: edit that file, then run scripts/sync-handouts.py -->
 ```bash
 cd ~/ms-project        # your project folder
 podman run -it --rm --userns=keep-id --memory 16g \
   -v "$PWD:/home/rstudio/project" agentic-sc bash
 claude                 # or codex, or opencode
 ```
-
-With Docker, replace `--userns=keep-id` with `--user "$(id -u):$(id -g)"`. With rootless Podman, the first start takes about 3 minutes, while Podman prepares a copy of the image. Later starts take a few seconds. The agent's login is lost when the container ends. To keep it, for Claude Code, make a folder for it once with `mkdir -p ~/.agentic-sc/claude`, and add `-v "$HOME/.agentic-sc/claude:/home/rstudio/.claude"` to the `podman run` command. Podman refuses to start if the folder does not exist. agy and GitHub Copilot CLI are not in the image. `container/README.md` in the repository says how to run agy in the container on a Linux computer. [Instructor: say how to run Copilot CLI in it.]
-<!-- END shared/start-container.md -->
+<!-- END shared/start-command.md -->
 
 ### 3. Write the project instructions file
 
@@ -72,7 +149,7 @@ These lines deal up front with problems from our trial runs that would otherwise
 
 ### 4. Send the prompt
 
-Copy the whole block, from "I'm starting" to the end of the email, into the agent. Copy it from `handouts/low-quota.md` in the repository, not from a PDF, because the PDF breaks long lines.
+Copy the whole block, from "I'm starting" to the end of the email, into the agent. Copy it from `handouts/low-quota.md` in your copy of the repository, or from https://github.com/steverozen/single-cell-agent-practicum/blob/main/handouts/low-quota.md, not from a PDF, because the PDF breaks long lines.
 
 ```text
 I'm starting a new analysis project. My collaborator sent me the data described in their email below. Quality control is already done, and this folder holds the result:

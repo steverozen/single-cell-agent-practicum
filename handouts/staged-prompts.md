@@ -4,39 +4,117 @@ This version is for participants with a paid agent plan. You take the agent thro
 
 The aim of the practicum is to practice checking an agent's analysis. The agent's reports will read well. Your job is to find out which of its claims hold up.
 
+This handout has two parts. Part 1 sets up your computer. Do it before the session. Part 2 is the exercise, which you do at the session.
+
 ## The data
 
 A collaborator ran CITE-seq on blood (PBMCs) from 12 multiple sclerosis (MS) patients and 4 healthy controls. CITE-seq measures RNA and, in the same cells, 42 surface proteins tagged with antibodies. The core facility ran Cell Ranger, which gave one count file per donor. Your data folder holds the 16 `.h5` files and `samples.csv`, and nothing else. The collaborator's email is part of the stage 0 prompt.
 
-## Before the session
+## Part 1: Set up before the session
 
-Do everything in `setup.md`, the setup sheet in this folder. It ends with a test that the container and your agent work.
+<!-- BEGIN shared/setup-intro.md: edit that file, then run scripts/sync-handouts.py -->
+Do these steps before the session, on the computer you will use. Most of the time goes to downloading and building the container image. The last step tests that the container and your agent work. If a step fails, tell the instructor before the session.
 
-## How to work
+### What you need
 
-- Send the stages in order, in one continuing session. Copy each prompt block whole into the agent. Copy it from `handouts/staged-prompts.md` in the repository, not from a PDF, because the PDF breaks long lines.
-- After each stage, read the agent's report for that stage and do the checks listed under it before you go on. If something is wrong, ask the agent to fix it, in your own words.
-- Check each claim with a method different from the one that produced it. Asking the agent whether it is right does not count as a check.
-- Read each permission request before you approve it. In our trials, agents with broad permissions read system logs, restarted jobs so that they would outlive a time limit, and wrote scripts outside the project.
-- Keep your own prompts in a file, such as `my-prompts.md`, so that you can compare with other participants later.
-- If time runs short, stop after stage 5. [Instructor: if checkpoint objects are provided for groups that fall behind, say where.]
+- **A computer with 32 GB of memory and at least 25 GB of free disk space.** The container may use up to 16 GB of memory, and the agents' project folders in our trials reached 7.4 GB. On a Mac, Podman Desktop and Docker Desktop run containers in a virtual machine. In its settings, give it at least 18 GB of memory. On Windows, the virtual machine is WSL 2's (see below). We have tested the container only on Linux computers with Intel or AMD processors. If your computer does not meet these requirements, tell the instructor before the session. [Instructor: say which alternatives you offer, such as a GitHub Codespace, or the Duke Compute Cluster for Duke users.]
+- **Podman or Docker.** On a Mac, that means Podman Desktop or Docker Desktop.
+- **On Windows, WSL 2 with Ubuntu.** Our image is a Linux container, so on Windows it runs in WSL 2, the Windows Subsystem for Linux. Run every command in this handout in the Ubuntu terminal, not in PowerShell. Install Docker Desktop and turn on its WSL integration for Ubuntu, or install Podman inside Ubuntu. Clone the repository into your Ubuntu home folder, not under `/mnt/c/`, because the container reads files on the Windows disk slowly. WSL 2 gets only part of the computer's memory. If the container's 16 GB does not fit, raise the limit with a `memory=` line under `[wsl2]` in the file `.wslconfig` in your Windows user folder, then run `wsl --shutdown` and reopen Ubuntu. We have not yet tested these steps on Windows.
+- **git**, unless you download the repository as a ZIP file.
+  <!-- END shared/setup-intro.md -->
+- **A paid plan for a coding agent that runs in a terminal**, such as Claude Code, Codex CLI, OpenCode, agy (Antigravity CLI) or GitHub Copilot CLI. A free account will probably run out before the agent finishes.
 
-## Start the agent in the container
+<!-- BEGIN shared/setup-repo-image.md: edit that file, then run scripts/sync-handouts.py -->
+### 1. Get the repository
 
-Before you start, read the email in the stage 0 prompt and look at `samples.csv`. Write down the questions you would ask the collaborator.
+The repository is about 150 MB, mostly data, so download it on a fast connection. Clone it:
 
-<!-- BEGIN shared/start-container.md: edit that file, then run scripts/sync-handouts.py -->
+```bash
+git clone https://github.com/steverozen/single-cell-agent-practicum.git
+cd single-cell-agent-practicum
+```
+
+Or use the "Code > Download ZIP" button at https://github.com/steverozen/single-cell-agent-practicum, unzip the file, and go into its folder.
+
+### 2. Build the container image
+
+From the repository folder:
+
+```bash
+podman build -t agentic-sc container/
+# With Docker: docker build -t agentic-sc container/
+```
+
+The image has R with Seurat, and Claude Code, Codex and OpenCode. It is about 8.5 GB. On our Linux laptop the first build took about 10 minutes, most of it downloading. `container/README.md` has more detail. [Instructor: say where to download a prebuilt image if you provide one.]
+<!-- END shared/setup-repo-image.md -->
+
+### 3. Make the project folder
+
+Make it outside the repository, so that the agent cannot read this handout or the notes on where the data come from. From the repository folder:
+
+```bash
+cp -r data/raw ~/ms-project
+```
+
+The folder holds the 16 `.h5` count files, one per donor, and `samples.csv`.
+
+<!-- BEGIN shared/setup-start-test.md: edit that file, then run scripts/sync-handouts.py -->
+### 4. Start the container and the agent
+
+<!-- BEGIN shared/start-command.md: edit that file, then run scripts/sync-handouts.py -->
 ```bash
 cd ~/ms-project        # your project folder
 podman run -it --rm --userns=keep-id --memory 16g \
   -v "$PWD:/home/rstudio/project" agentic-sc bash
 claude                 # or codex, or opencode
 ```
+<!-- END shared/start-command.md -->
 
 With Docker, replace `--userns=keep-id` with `--user "$(id -u):$(id -g)"`. With rootless Podman, the first start takes about 3 minutes, while Podman prepares a copy of the image. Later starts take a few seconds. The agent's login is lost when the container ends. To keep it, for Claude Code, make a folder for it once with `mkdir -p ~/.agentic-sc/claude`, and add `-v "$HOME/.agentic-sc/claude:/home/rstudio/.claude"` to the `podman run` command. Podman refuses to start if the folder does not exist. agy and GitHub Copilot CLI are not in the image. `container/README.md` in the repository says how to run agy in the container on a Linux computer. [Instructor: say how to run Copilot CLI in it.]
-<!-- END shared/start-container.md -->
 
-## Stage 0: the data and the collaborator
+Sign in to the agent the first time it starts.
+
+### 5. Test
+
+Leave the agent (in Claude Code, type `/exit`), and run these in the container:
+
+```bash
+Rscript -e 'packageVersion("Seurat")'   # should print 6.0.1
+cat /sys/fs/cgroup/memory.max          # should print 17179869184 (16 GB)
+```
+
+Then start the agent again and ask it: "What files are in this folder?" It should list the files in your project folder. Leave the agent and type `exit` to leave the container.
+
+Do not start Part 2 yet. With a free account, check that `agy usage` still shows close to 100% left.
+<!-- END shared/setup-start-test.md -->
+
+## Part 2: The exercise, at the session
+
+### How to work
+
+- Send the stages in order, in one continuing session. Copy each prompt block whole into the agent. Copy it from `handouts/staged-prompts.md` in your copy of the repository, or from https://github.com/steverozen/single-cell-agent-practicum/blob/main/handouts/staged-prompts.md, not from a PDF, because the PDF breaks long lines.
+- After each stage, read the agent's report for that stage and do the checks listed under it before you go on. If something is wrong, ask the agent to fix it, in your own words.
+- Check each claim with a method different from the one that produced it. Asking the agent whether it is right does not count as a check.
+- Read each permission request before you approve it. In our trials, agents with broad permissions read system logs, restarted jobs so that they would outlive a time limit, and wrote scripts outside the project.
+- Keep your own prompts in a file, such as `my-prompts.md`, so that you can compare with other participants later.
+- If time runs short, stop after stage 5. [Instructor: if checkpoint objects are provided for groups that fall behind, say where.]
+
+### Start the agent in the container
+
+Before you start, read the email in the stage 0 prompt and look at `samples.csv`. Write down the questions you would ask the collaborator.
+
+Start it the same way as in Part 1, step 4, with the login folder if you added one:
+
+<!-- BEGIN shared/start-command.md: edit that file, then run scripts/sync-handouts.py -->
+```bash
+cd ~/ms-project        # your project folder
+podman run -it --rm --userns=keep-id --memory 16g \
+  -v "$PWD:/home/rstudio/project" agentic-sc bash
+claude                 # or codex, or opencode
+```
+<!-- END shared/start-command.md -->
+
+### Stage 0: the data and the collaborator
 
 Stage 0 asks the agent to write the project instructions file. Claude Code reads `CLAUDE.md`. Codex, OpenCode, agy and GitHub Copilot read `AGENTS.md`. If you use Claude Code, change `AGENTS.md` to `CLAUDE.md` in the prompt.
 
@@ -84,7 +162,7 @@ Then add these lines to the instructions file the agent wrote. They deal up fron
 
 If you use OpenCode, also add: `Use the read tool only on files. List folders with ls.` OpenCode can stop without warning when its read tool is given a folder.
 
-## Stage 1: quality control
+### Stage 1: quality control
 
 ```text
 Stage 1: quality control.
@@ -104,7 +182,7 @@ Check:
 - Were the thresholds the same for every donor? Should they be?
 - Did the agent remove doublets? What changes if it does?
 
-## Stage 2: normalization and dimensionality reduction
+### Stage 2: normalization and dimensionality reduction
 
 ```text
 Stage 2: normalization and dimensionality reduction.
@@ -122,7 +200,7 @@ Check:
 - Why did the agent choose its ADT normalization? What would another method change?
 - Look at the plot it used to choose the number of principal components. Would you choose the same number?
 
-## Stage 3: donors, integration, and clustering
+### Stage 3: donors, integration, and clustering
 
 ```text
 Stage 3: donors, integration, and clustering.
@@ -142,7 +220,7 @@ Check:
 - If the agent integrated, what variable did it integrate on? Could that remove real differences between MS and controls?
 - Did it try methods on a subsample first? How long did each step take?
 
-## Stage 4: cell type annotation
+### Stage 4: cell type annotation
 
 ```text
 Stage 4: cell type annotation.
@@ -160,7 +238,7 @@ Check:
 - For two labels, plot the antibody the agent named yourself. For example, CD4 T cells should be high for the CD4 antibody.
 - Do some clusters come almost entirely from MS donors, or almost entirely from controls? What could explain that?
 
-## Stage 5: MS versus controls
+### Stage 5: MS versus controls
 
 ```text
 Stage 5: MS versus controls.
@@ -180,7 +258,7 @@ Check:
 - For each difference the agent reports, what else could explain it? Were the MS samples and the controls processed in the same way? How do you know?
 - Does the main finding still hold with one donor left out?
 
-## Stage 6: what else differs between MS and controls?
+### Stage 6: what else differs between MS and controls?
 
 ```text
 Stage 6: what else differs between MS and controls?
@@ -198,7 +276,7 @@ Check:
 - Look at the top genes in the differential expression tables for each cell type. Are there genes that do not belong to that cell type? What could explain them?
 - Does the ranking of suggestions take into account the 4 controls and the metadata we do not have?
 
-## Stage 7: the report for the collaborator
+### Stage 7: the report for the collaborator
 
 ```text
 Stage 7: final report for the collaborator.
