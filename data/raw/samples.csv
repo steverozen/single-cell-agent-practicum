@@ -1,0 +1,17 @@
+sample_id,condition,file
+Healthy_1,healthy,Healthy_1_filtered_feature_bc_matrix.h5
+Healthy_2,healthy,Healthy_2_filtered_feature_bc_matrix.h5
+Healthy_3,healthy,Healthy_3_filtered_feature_bc_matrix.h5
+Healthy_4,healthy,Healthy_4_filtered_feature_bc_matrix.h5
+MS_1,MS,MS_1_filtered_feature_bc_matrix.h5
+MS_2,MS,MS_2_filtered_feature_bc_matrix.h5
+MS_3,MS,MS_3_filtered_feature_bc_matrix.h5
+MS_4,MS,MS_4_filtered_feature_bc_matrix.h5
+MS_5,MS,MS_5_filtered_feature_bc_matrix.h5
+MS_6,MS,MS_6_filtered_feature_bc_matrix.h5
+MS_7,MS,MS_7_filtered_feature_bc_matrix.h5
+MS_8,MS,MS_8_filtered_feature_bc_matrix.h5
+MS_9,MS,MS_9_filtered_feature_bc_matrix.h5
+MS_10,MS,MS_10_filtered_feature_bc_matrix.h5
+MS_11,MS,MS_11_filtered_feature_bc_matrix.h5
+MS_12,MS,MS_12_filtered_feature_bc_matrix.h5

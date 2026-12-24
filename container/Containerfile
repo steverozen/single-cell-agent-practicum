@@ -1,0 +1,95 @@
+# Participant image for the agentic-coding single-cell exercise.
+#
+# R 4.6 with Seurat and the Bioconductor packages a CITE-seq analysis of the
+# exercise data is likely to need, plus Node.js and three coding agents
+# (Claude Code, opencode, and Codex). Participants who use another agent can
+# install it with npm inside the container.
+#
+# The base image is the Bioconductor project's own, which installs CRAN and
+# Bioconductor packages as prebuilt binaries. It exists for amd64 and arm64,
+# so this image should also build on Apple Silicon, but that is untested.
+#
+# Build:   podman build -t agentic-sc container/
+# Run:     see container/README.md
+
+ARG BIOC_TAG=RELEASE_3_23
+FROM docker.io/bioconductor/bioconductor_docker:${BIOC_TAG}
+
+ARG NODE_VERSION=22.22.3
+ARG CLAUDE_CODE_VERSION=2.1.348
+ARG OPENCODE_VERSION=1.18.23
+ARG TARGETARCH
+
+# CRAN packages come from Posit Package Manager's snapshot of this date, not
+# its latest, so a rebuild gets the same versions, Seurat 6.0.1 among them.
+# Packages installed later in the container come from the same snapshot.
+# Bioconductor packages come from release 3.23, which can still get bug-fix
+# updates.
+ARG CRAN_SNAPSHOT=2026-12-15
+ARG SEURAT_VERSION=6.0.1
+ENV CRAN=https://p3m.dev/cran/__linux__/noble/${CRAN_SNAPSHOT}
+RUN sed -i "s|https://p3m.dev/cran/__linux__/noble/latest|${CRAN}|" \
+      /usr/local/lib/R/etc/Rprofile.site \
+ && grep -q "${CRAN}" /usr/local/lib/R/etc/Rprofile.site
+
+# Command-line tools that agents use often.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      jq ripgrep python3 git curl ca-certificates less procps xz-utils \
+ && rm -rf /var/lib/apt/lists/*
+
+# Node.js from nodejs.org, checked against the published SHA-256 sums.
+RUN set -eu; \
+    case "${TARGETARCH:-amd64}" in amd64) arch=x64 ;; arm64) arch=arm64 ;; \
+      *) echo "Unsupported architecture: $TARGETARCH" >&2; exit 1 ;; esac; \
+    file="node-v${NODE_VERSION}-linux-${arch}.tar.xz"; \
+    cd /tmp; \
+    curl -fsSLO "https://nodejs.org/dist/v${NODE_VERSION}/${file}"; \
+    curl -fsSLO "https://nodejs.org/dist/v${NODE_VERSION}/SHASUMS256.txt"; \
+    grep " ${file}\$" SHASUMS256.txt | sha256sum -c -; \
+    tar -xJf "$file" -C /usr/local --strip-components=1 --no-same-owner; \
+    rm -f "$file" SHASUMS256.txt; \
+    node --version
+
+# Coding agents, at the versions the agent trials used.
+RUN npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" \
+      "opencode-ai@${OPENCODE_VERSION}" \
+ && npm cache clean --force
+
+# R packages. Seurat v5, CITE-seq tools (dsb), integration (harmony),
+# doublet detection (scDblFinder), fast SCTransform (glmGamPoi), cell-type
+# references (SingleR, celldex), and pseudobulk differential expression
+# (muscat, edgeR, limma, DESeq2).
+RUN Rscript -e ' \
+  options(Ncpus = parallel::detectCores()); \
+  BiocManager::install(c( \
+    "Seurat", "SeuratObject", "sctransform", "harmony", "dsb", "hdf5r", \
+    "patchwork", "ggrepel", "pheatmap", "data.table", "dplyr", "tidyr", \
+    "readr", "argparser", "future", "lme4", \
+    "glmGamPoi", "scDblFinder", "muscat", "edgeR", "limma", "DESeq2", \
+    "rhdf5", "SingleCellExperiment", "scuttle", "scater", "SingleR", \
+    "celldex", "BiocParallel"), \
+    ask = FALSE, update = FALSE); \
+  pkgs <- c("Seurat", "harmony", "dsb", "hdf5r", "glmGamPoi", "scDblFinder", \
+            "muscat", "edgeR", "DESeq2", "rhdf5", "SingleR", "celldex"); \
+  ok <- vapply(pkgs, requireNamespace, logical(1), quietly = TRUE); \
+  if (!all(ok)) stop("Not installed: ", paste(pkgs[!ok], collapse = ", ")); \
+  v <- as.character(packageVersion("Seurat")); \
+  if (v != "'"${SEURAT_VERSION}"'") stop("Seurat is ", v, ", not '"${SEURAT_VERSION}"'"); \
+  cat("Seurat", v, "\n")' \
+ && rm -rf /tmp/* /tmp/.[!.]*
+
+# Codex CLI. It is installed in its own step, after the R packages, so that
+# adding it to the image reused all the earlier steps from the build cache
+# and left the R packages unchanged.
+ARG CODEX_VERSION=0.174.0
+RUN npm install -g "@openai/codex@${CODEX_VERSION}" \
+ && npm cache clean --force \
+ && codex --version | grep -qx "codex-cli ${CODEX_VERSION}" \
+ && rm -rf /tmp/* /tmp/.[!.]*
+
+# The analysis runs as the rstudio user (uid 1000) in /home/rstudio/project.
+# With rootless podman, --userns=keep-id maps that user to the host user, so
+# files written to a mounted project folder belong to the host user.
+WORKDIR /home/rstudio/project
+CMD ["bash"]
