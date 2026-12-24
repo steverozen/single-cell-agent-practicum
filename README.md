@@ -36,6 +36,12 @@ Each handout has the prompts to copy into the agent, a project instructions file
 - `data/after-qc/`: the starting folder for the low-quota version. It holds the quality control script, its report, and its summary table and plots. An agent (Gemini 4 in agy) wrote them from `data/raw` in one of our trials. `scripts/make-after-qc.sh` builds the filtered object.
 - `data/README.md`: where the data come from. Participants should read it after the practicum, because the source paper discusses some of what they are asked to find.
 
+## License
+
+- The handouts, the README files, and the quality control report in `data/after-qc/reports/` are licensed under CC BY 4.0. See [`LICENSE-docs.txt`](LICENSE-docs.txt).
+- The code, `scripts/`, `container/Containerfile` and `data/after-qc/scripts/stage1_qc.R`, is licensed under the MIT License. See [`LICENSE`](LICENSE).
+- Neither license covers the data in `data/raw/`, which come from GEO, or the results derived from them in `data/after-qc/results/`. See [`data/README.md`](data/README.md).
+
 ## Status
 
-This repository is a draft, and private. Before it is made public, choose a license, and check the terms for redistributing the GEO data.
+This repository is a draft, and private. Before it is made public, check the terms for redistributing the GEO data.
