@@ -2223,6 +2223,7 @@ vertical-align: -.125em;
   <li><a href="#stage-5-ms-versus-controls" id="toc-stage-5-ms-versus-controls" class="nav-link" data-scroll-target="#stage-5-ms-versus-controls">Stage 5: MS versus controls</a></li>
   <li><a href="#stage-6-what-else-differs-between-ms-and-controls" id="toc-stage-6-what-else-differs-between-ms-and-controls" class="nav-link" data-scroll-target="#stage-6-what-else-differs-between-ms-and-controls">Stage 6: what else differs between MS and controls?</a></li>
   <li><a href="#stage-7-the-report-for-the-collaborator" id="toc-stage-7-the-report-for-the-collaborator" class="nav-link" data-scroll-target="#stage-7-the-report-for-the-collaborator">Stage 7: the report for the collaborator</a></li>
+  <li><a href="#save-the-transcript" id="toc-save-the-transcript" class="nav-link" data-scroll-target="#save-the-transcript">Save the transcript</a></li>
   </ul></li>
   <li><a href="#time-and-quota-in-our-trials" id="toc-time-and-quota-in-our-trials" class="nav-link" data-scroll-target="#time-and-quota-in-our-trials">Time and quota in our trials</a></li>
   <li><a href="#take-home-cautions" id="toc-take-home-cautions" class="nav-link" data-scroll-target="#take-home-cautions">Take-home cautions</a></li>
@@ -2785,6 +2786,104 @@ For reproducibility, compute every number in the text from the files in results/
 <li>Check each reference yourself at its DOI (https://doi.org/) or in Crossref (https://search.crossref.org/). Check the authors, year, title and journal. If you use Claude Code with a model other than Claude, its web search may return text the model wrote, not search results. In our trials this happened with GLM-5.2.</li>
 <li>Ask the agent to list every file it wrote outside the project folder.</li>
 </ul>
+</section>
+<section id="save-the-transcript" class="level3">
+<h3 class="anchored" data-anchor-id="save-the-transcript">Save the transcript</h3>
+<p>The transcript is the record of the session: your prompts, the agent’s replies, the commands it ran, and their output. Save it when you have finished. Open the section for your agent:</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled" title="Claude Code">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Claude Code
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><strong>In the agent: save a readable copy</strong></p>
+<div class="sourceCode" id="cb40"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Type this at Claude Code&#39;s prompt, before you leave it. It saves a</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="co"># readable text file in your project folder. Long command output is</span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a><span class="co"># shortened. If you have already left, start the container again and</span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a><span class="co"># run &quot;claude --continue&quot; first.</span></span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a><span class="ex">/export</span> transcript.txt</span></code></pre></div>
+<p><strong>On your computer: save the full record</strong></p>
+<div class="sourceCode" id="cb41"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/sc-project/transcript</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a><span class="co"># The .jsonl files are the full record, with one JSON object per line.</span></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a><span class="co"># This copies every conversation held in the project folder.</span></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Claude Code deletes its own copies after 30 days.</span></span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-r</span> ~/.agentic-sc/claude/projects/-home-rstudio-project/. ~/sc-project/transcript/</span></code></pre></div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled" title="Codex">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Codex
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>We have not tested these commands. We do not know of a command in Codex that saves a readable copy.</p>
+<p><strong>On your computer: save the full record</strong></p>
+<div class="sourceCode" id="cb42"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/sc-project/transcript</span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a><span class="co"># The .jsonl files are the full record, with one JSON object per line.</span></span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a><span class="co"># This copies every Codex conversation from the container.</span></span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-r</span> ~/.agentic-sc/codex/sessions/. ~/sc-project/transcript/</span></code></pre></div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled" title="agy (Linux computers only)">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>agy (Linux computers only)
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>We have not tested these commands. We do not know of a command in agy that saves a readable copy.</p>
+<p><strong>On your computer: save the full record</strong></p>
+<div class="sourceCode" id="cb43"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/sc-project/transcript</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Each conversation has a folder. The full record is the file</span></span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a><span class="co"># .system_generated/logs/transcript_full.jsonl in it, with one JSON</span></span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a><span class="co"># object per line. The folder name starts with a dot, so use ls -a.</span></span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-r</span> ~/.agentic-sc/agy/antigravity-cli/brain/. ~/sc-project/transcript/</span></code></pre></div>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-note no-icon callout-titled" title="OpenCode">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>OpenCode
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>We have not tested these commands. We do not know of a command in OpenCode that saves a readable copy.</p>
+<p><strong>In the container: save the full record</strong></p>
+<div class="sourceCode" id="cb44"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Leave OpenCode, but stay in the container. List the conversations,</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="co"># then put the ID of yours in place of SESSION_ID. The file is the</span></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a><span class="co"># full record, in JSON.</span></span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/project/transcript</span>
+<span id="cb44-5"><a href="#cb44-5" aria-hidden="true" tabindex="-1"></a><span class="ex">opencode</span> session list</span>
+<span id="cb44-6"><a href="#cb44-6" aria-hidden="true" tabindex="-1"></a><span class="ex">opencode</span> export SESSION_ID <span class="op">&gt;</span> ~/project/transcript/transcript.json</span></code></pre></div>
+</div>
+</div>
+</div>
+<p>Look through a transcript before you share it. It can contain your account’s email address and whatever data the agent printed. Share only <code>transcript.txt</code> and the <code>transcript</code> folder from your project folder, never the rest of <code>~/.agentic-sc</code>, which holds your login.</p>
 </section>
 </section>
 <section id="time-and-quota-in-our-trials" class="level2">

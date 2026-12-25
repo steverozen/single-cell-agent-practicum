@@ -241,6 +241,10 @@ Check:
 - Check each reference yourself at its DOI (https://doi.org/) or in Crossref (https://search.crossref.org/). Check the authors, year, title and journal. If you use Claude Code with a model other than Claude, its web search may return text the model wrote, not search results. In our trials this happened with GLM-5.2.
 - Ask the agent to list every file it wrote outside the project folder.
 
+### Save the transcript
+
+{{< include _shared/save-transcript.md >}}
+
 ## Time and quota in our trials
 
 All eight stages took the agents in our trials 42 to 266 minutes. agy with Gemini 4 on a Google AI Pro account used 32.62 M input and 191.1 K output tokens. On a free Google account, the weekly quota ran out 3.5 minutes into stage 4, after about 12.0 M input and 108 K output tokens.

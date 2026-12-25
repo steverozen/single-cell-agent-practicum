@@ -123,6 +123,10 @@ Check each claim with a method different from the one that produced it. Asking t
 
 Start a new session for follow-up questions, if quota is left. A new session does not reread the long conversation. Point it at `reports/summary.md` and the script and result file for the finding you want to ask about.
 
+### 7. Save the transcript
+
+{{< include _shared/save-transcript.md >}}
+
 ## Time and quota in our trials
 
 The prompt in step 3 ran once, with agy and Gemini 4 on a Google AI Pro account. It took 54 minutes and used 6.95 M input and 82.5 K output tokens. In another trial, a free Google account's weekly quota ran out after about 12.0 M input and 108 K output tokens. So this prompt used about 58% and 76% of a free week, which leaves little room for a second attempt. It has not yet been run on a free account.

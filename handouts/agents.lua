@@ -5,6 +5,8 @@
 --   {{< agents start >}}     start the container and the agent again
 --   {{< agents exercise >}}  write the project instructions file, then start
 --                            the container and the agent
+--   {{< agents transcript >}}  save the conversation, in a readable form if the
+--                            agent has one, and as the full record in JSON
 --
 -- Every section is made by the same template (the function `section`), so the
 -- agents' sections cannot drift apart. What differs between agents is in the
@@ -37,6 +39,18 @@ local agents = {
 # Then type /status to check the email address and organization.
 # If they are wrong, type /logout and start again.]],
     start = "claude",
+    export = [[
+# Type this at Claude Code's prompt, before you leave it. It saves a
+# readable text file in your project folder. Long command output is
+# shortened. If you have already left, start the container again and
+# run "claude --continue" first.
+/export transcript.txt]],
+    record = {
+      "# The .jsonl files are the full record, with one JSON object per line.",
+      "# This copies every conversation held in the project folder.",
+      "# Claude Code deletes its own copies after 30 days.",
+      "cp -r ~/.agentic-sc/claude/projects/-home-rstudio-project/. ~/sc-project/transcript/",
+    },
   },
   {
     name = "Codex",
@@ -57,6 +71,12 @@ codex login --device-auth]],
 # without asking you. The container limits which files it can
 # change, but not its internet access.]],
     start = "codex --sandbox danger-full-access --ask-for-approval on-request",
+    record_untested = "We have not tested these commands. We do not know of a command in Codex that saves a readable copy.",
+    record = {
+      "# The .jsonl files are the full record, with one JSON object per line.",
+      "# This copies every Codex conversation from the container.",
+      "cp -r ~/.agentic-sc/codex/sessions/. ~/sc-project/transcript/",
+    },
   },
   {
     name = "agy (Linux computers only)",
@@ -78,6 +98,13 @@ agy --version]],
 # in with your Google account, and paste the code here.
 agy login --no-browser]],
     start = "agy",
+    record_untested = "We have not tested these commands. We do not know of a command in agy that saves a readable copy.",
+    record = {
+      "# Each conversation has a folder. The full record is the file",
+      "# .system_generated/logs/transcript_full.jsonl in it, with one JSON",
+      "# object per line. The folder name starts with a dot, so use ls -a.",
+      "cp -r ~/.agentic-sc/agy/antigravity-cli/brain/. ~/sc-project/transcript/",
+    },
   },
   {
     name = "OpenCode",
@@ -93,6 +120,14 @@ agy login --no-browser]],
 # sign-in steps.
 opencode auth login]],
     start = "opencode",
+    record_untested = "We have not tested these commands. We do not know of a command in OpenCode that saves a readable copy.",
+    export_shell = [[
+# Leave OpenCode, but stay in the container. List the conversations,
+# then put the ID of yours in place of SESSION_ID. The file is the
+# full record, in JSON.
+mkdir -p ~/project/transcript
+opencode session list
+opencode export SESSION_ID > ~/project/transcript/transcript.json]],
   },
 }
 
@@ -134,6 +169,19 @@ local function section(agent, kind)
     }))
   end
 
+  if kind == "transcript" then
+    if agent.record_untested then add(agent.record_untested .. "\n") end
+    if agent.export then add(code("In the agent: save a readable copy", { agent.export })) end
+    if agent.export_shell then add(code("In the container: save the full record", { agent.export_shell })) end
+    if agent.record then
+      local lines = { "mkdir -p ~/sc-project/transcript" }
+      for _, line in ipairs(agent.record) do table.insert(lines, line) end
+      add(code("On your computer: save the full record", lines))
+    end
+    add(":::\n")
+    return table.concat(out, "\n")
+  end
+
   local run = {
     "# Start the container in your project folder. The folder is",
     "# /home/rstudio/project in the container.",
@@ -163,8 +211,8 @@ end
 return {
   ["agents"] = function(args)
     local kind = pandoc.utils.stringify(args[1] or "")
-    if kind ~= "setup" and kind ~= "start" and kind ~= "exercise" then
-      error("agents shortcode: use setup, start or exercise, not '" .. kind .. "'")
+    if kind ~= "setup" and kind ~= "start" and kind ~= "exercise" and kind ~= "transcript" then
+      error("agents shortcode: use setup, start, exercise or transcript, not '" .. kind .. "'")
     end
     local parts = {}
     for _, agent in ipairs(agents) do table.insert(parts, section(agent, kind)) end
