@@ -1,4 +1,4 @@
-Do these steps before the session, on the computer you will use. Most of the time goes to downloading and building the container image. The last step tests that the container and your agent work. If a step fails, tell the instructor before the session.
+Do these steps before the session, on the computer you will use. Most of the time goes to downloading and building the container image. A container is a way of pre-installing all the software packages that the agent is likely to need. The last step tests that the container and your agent work. If a step fails, tell the instructor before the session.
 
 ### What you need
 

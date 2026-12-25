@@ -13,7 +13,7 @@ A collaborator ran CITE-seq on blood (PBMCs) from 12 multiple sclerosis (MS) pat
 ## Part 1: Set up before the session
 
 <!-- BEGIN shared/setup-intro.md: edit that file, then run scripts/sync-handouts.py -->
-Do these steps before the session, on the computer you will use. Most of the time goes to downloading and building the container image. The last step tests that the container and your agent work. If a step fails, tell the instructor before the session.
+Do these steps before the session, on the computer you will use. Most of the time goes to downloading and building the container image. A container is a way of pre-installing all the software packages that the agent is likely to need. The last step tests that the container and your agent work. If a step fails, tell the instructor before the session.
 
 ### What you need
 
@@ -210,8 +210,12 @@ With this prompt, the agents in our trials took 20 to 122 minutes. agy with Gemi
 
 ## Take-home cautions
 
+<!-- BEGIN shared/take-home-cautions.md: edit that file, then run scripts/sync-handouts.py -->
 As of December 2026, the agents in our trials did not do the following on their own. You have to ask for them up front, preferably in the project instructions file so that they apply to every request. In our trials, without these instructions, a single stage could take more than an hour of trying methods on all the cells.
 
 - **Check the computing resources.** Most agents did not notice the container's 16 GB memory limit. One that checked ran `free`, which showed about 21 GB available, the host's memory and not the container's limit. Tell the agent how much memory it has and where to read the limit.
 - **Test on part of the data first.** Most agents tried each method on all the cells that passed quality control, about 54,000 to 62,000. One check took 16 minutes, and some jobs were killed when they reached the memory limit. One agent spent about 70 minutes of a stage on such tries. The agents did not first run a method on a few thousand cells to measure its time and memory and estimate what all the cells would need. Ask the agent to do that, and to run on all the cells only once the method is chosen.
 - **Keep files in the project.** One agent wrote 45 scratch scripts to /tmp, so the project folder did not hold all the code behind its results. Tell the agent to write every file inside the project, and at the end ask it to list the files it wrote elsewhere.
+
+Besides these instructions, we made one more design choice to make the analysis go more smoothly: the container. It pre-installs R, Seurat and the other packages that the analysis is likely to need, at fixed versions. So the agent does not spend part of the session installing software, and every participant's agent works with the same versions. For your own analyses, install the software before you start the agent, for example in a container or with renv.
+<!-- END shared/take-home-cautions.md -->

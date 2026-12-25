@@ -14,7 +14,7 @@ It was written for the Duke Discovery AI: AI for Science Practicum.
 | Open prompt | [`handouts/open-prompt.md`](handouts/open-prompt.md) | Paid | `data/raw`: the 16 `.h5` files | The whole analysis and a Quarto report, in one request | 20 to 122 minutes |
 | Staged prompts | [`handouts/staged-prompts.md`](handouts/staged-prompts.md) | Paid | `data/raw`: the 16 `.h5` files | The same analysis in eight requests, with checks after each | 42 to 266 minutes |
 
-Each handout has two parts. Part 1, the setup, is for participants to do before the session. It covers the computer requirements, getting this repository, building the container image, making the project folder outside the repository, and a test that the container and the agent work. Part 2, the exercise, has the prompts to copy into the agent, a project instructions file for the agent, the checks to do on the agent's results, and cautions from our trial runs.
+Each handout has two parts. Part 1, the setup, is for participants to do before the session. It covers the computer requirements, getting this repository, building the container image (a container is a way of pre-installing all the software packages that the agent is likely to need), making the project folder outside the repository, and a test that the container and the agent work. Part 2, the exercise, has the prompts to copy into the agent, a project instructions file for the agent, the checks to do on the agent's results, and cautions from our trial runs.
 
 ## Contents
 
