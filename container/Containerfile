@@ -5,6 +5,12 @@
 # (Claude Code, opencode, and Codex). Participants who use another agent can
 # install it with npm inside the container.
 #
+# There are two stages. "base" has everything except Claude Code, and is the
+# image that GitHub Actions publishes for Codespaces, because Claude Code's
+# license does not clearly allow redistributing it. "full", the default,
+# adds Claude Code. A codespace installs Claude Code when it is created
+# (.devcontainer/setup.sh).
+#
 # The base image is the Bioconductor project's own, which installs CRAN and
 # Bioconductor packages as prebuilt binaries. It exists for amd64 and arm64,
 # so this image should also build on Apple Silicon, but that is untested.
@@ -13,11 +19,9 @@
 # Run:     see container/README.md
 
 ARG BIOC_TAG=RELEASE_3_23
-FROM docker.io/bioconductor/bioconductor_docker:${BIOC_TAG}
+FROM docker.io/bioconductor/bioconductor_docker:${BIOC_TAG} AS base
 
 ARG NODE_VERSION=22.22.3
-ARG CLAUDE_CODE_VERSION=2.1.348
-ARG OPENCODE_VERSION=1.18.23
 ARG TARGETARCH
 
 # CRAN packages come from Posit Package Manager's snapshot of this date, not
@@ -51,11 +55,6 @@ RUN set -eu; \
     rm -f "$file" SHASUMS256.txt; \
     node --version
 
-# Coding agents, at the versions the agent trials used.
-RUN npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" \
-      "opencode-ai@${OPENCODE_VERSION}" \
- && npm cache clean --force
-
 # R packages. Seurat v5, CITE-seq tools (dsb), integration (harmony),
 # doublet detection (scDblFinder), fast SCTransform (glmGamPoi), cell-type
 # references (SingleR, celldex), and pseudobulk differential expression
@@ -79,11 +78,12 @@ RUN Rscript -e ' \
   cat("Seurat", v, "\n")' \
  && rm -rf /tmp/* /tmp/.[!.]*
 
-# Codex CLI. It is installed in its own step, after the R packages, so that
-# adding it to the image reused all the earlier steps from the build cache
-# and left the R packages unchanged.
+# Coding agents, at the versions the agent trials used. They come after the
+# R packages, so that changing an agent's version does not rebuild those.
+ARG OPENCODE_VERSION=1.18.23
 ARG CODEX_VERSION=0.174.0
-RUN npm install -g "@openai/codex@${CODEX_VERSION}" \
+RUN npm install -g "opencode-ai@${OPENCODE_VERSION}" \
+      "@openai/codex@${CODEX_VERSION}" \
  && npm cache clean --force \
  && codex --version | grep -qx "codex-cli ${CODEX_VERSION}" \
  && rm -rf /tmp/* /tmp/.[!.]*
@@ -93,3 +93,10 @@ RUN npm install -g "@openai/codex@${CODEX_VERSION}" \
 # files written to a mounted project folder belong to the host user.
 WORKDIR /home/rstudio/project
 CMD ["bash"]
+
+FROM base AS full
+# Keep this version the same as in .devcontainer/setup.sh.
+ARG CLAUDE_CODE_VERSION=2.1.348
+RUN npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" \
+ && npm cache clean --force \
+ && rm -rf /tmp/* /tmp/.[!.]*

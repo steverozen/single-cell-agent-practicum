@@ -1,0 +1,25 @@
+{
+  // GitHub Codespaces setup for the practicum. See handouts/codespaces.md.
+  "name": "Single-cell agent practicum",
+  // Built from the "base" stage of container/Containerfile by
+  // .github/workflows/publish-image.yml.
+  "image": "ghcr.io/steverozen/agentic-sc:2026-12-24",
+  "remoteUser": "rstudio",
+  // The minimum. The handout asks for 8 cores and 32 GB, but some personal
+  // accounts may be offered only 4 cores and 16 GB.
+  "hostRequirements": { "cpus": 4, "memory": "16gb", "storage": "32gb" },
+  // The same memory limit as in the handouts' podman command.
+  "runArgs": ["--memory=16g"],
+  "remoteEnv": {
+    "PATH": "/home/rstudio/.local/bin:${containerEnv:PATH}",
+    // Under /workspaces, the login and conversations survive a rebuild.
+    "CLAUDE_CONFIG_DIR": "/workspaces/.agentic-sc/claude",
+    "DISABLE_AUTOUPDATER": "1"
+  },
+  "onCreateCommand": "bash .devcontainer/setup.sh",
+  "customizations": {
+    "vscode": {
+      "settings": { "terminal.integrated.cwd": "/workspaces/ms-project" }
+    }
+  }
+}
