@@ -17,7 +17,7 @@ Do these steps before the session, on the computer you will use. Most of the tim
 
 ### What you need
 
-- **A computer with 32 GB of memory and at least 25 GB of free disk space.** The container may use up to 16 GB of memory, and the agents' project folders in our trials reached 7.4 GB. On a Mac, Podman Desktop and Docker Desktop run containers in a virtual machine. In its settings, give it at least 18 GB of memory. On Windows, the virtual machine is WSL 2's (see below). We have tested the container only on Linux computers with Intel or AMD processors. If your computer does not meet these requirements, tell the instructor before the session. [Instructor: say which alternatives you offer, such as a GitHub Codespace, or the Duke Compute Cluster for Duke users.]
+- **A computer with 32 GB of memory and at least 25 GB of free disk space.** The container may use up to 16 GB of memory, and the agents' project folders in our trials reached 7.4 GB. On a Mac, Podman Desktop and Docker Desktop run containers in a virtual machine. In its settings, give it at least 18 GB of memory. On Windows, the virtual machine is WSL 2's (see below). We have tested the container only on Linux computers with Intel or AMD processors. Check the free disk space with `df -h ~`. If your computer does not meet these requirements, tell the instructor before the session. [Instructor: say which alternatives you offer, such as a GitHub Codespace, or the Duke Compute Cluster for Duke users.]
 - **Podman or Docker.** On a Mac, that means Podman Desktop or Docker Desktop.
 - **On Windows, WSL 2 with Ubuntu.** Our image is a Linux container, so on Windows it runs in WSL 2, the Windows Subsystem for Linux. Run every command in this handout in the Ubuntu terminal, not in PowerShell. Install Docker Desktop and turn on its WSL integration for Ubuntu, or install Podman inside Ubuntu. Clone the repository into your Ubuntu home folder, not under `/mnt/c/`, because the container reads files on the Windows disk slowly. WSL 2 gets only part of the computer's memory. If the container's 16 GB does not fit, raise the limit with a `memory=` line under `[wsl2]` in the file `.wslconfig` in your Windows user folder, then run `wsl --shutdown` and reopen Ubuntu. We have not yet tested these steps on Windows.
 - **git**, unless you download the repository as a ZIP file.
@@ -25,11 +25,17 @@ Do these steps before the session, on the computer you will use. Most of the tim
 - **A paid plan for a coding agent that runs in a terminal**, such as Claude Code, Codex CLI, OpenCode, agy (Antigravity CLI) or GitHub Copilot CLI. A free account will probably run out before the agent finishes.
 
 <!-- BEGIN shared/setup-repo-image.md: edit that file, then run scripts/sync-handouts.py -->
+### Before you start
+
+- Plug the computer in, and turn off automatic sleep (suspend) in its power settings, for the setup and again for the session. A computer that goes to sleep pauses the image build, and at the session it pauses the agent, which runs for an hour or more.
+- If you have done this practicum before, rename the folders `~/ms-project` and `~/.agentic-sc` if they exist, for example `mv ~/ms-project ~/ms-project-old`, so that you start clean.
+
 ### 1. Get the repository
 
-The repository is about 150 MB, mostly data, so download it on a fast connection. Clone it:
+The repository is about 150 MB, mostly data, so download it on a fast connection. Make a new folder for the practicum and clone the repository into it:
 
 ```bash
+mkdir ~/practicum && cd ~/practicum
 git clone https://github.com/steverozen/single-cell-agent-practicum.git
 cd single-cell-agent-practicum
 ```
@@ -96,7 +102,7 @@ Read the collaborator's email at the end of the prompt in step 4, and look at `s
 
 ### 2. Start the agent in the container
 
-Start it the same way as in Part 1, step 4, with the login folder if you added one:
+Plug the computer in and check that automatic sleep is off. Start the container and the agent the same way as in Part 1, step 4, with the login folder if you added one:
 
 <!-- BEGIN shared/start-command.md: edit that file, then run scripts/sync-handouts.py -->
 ```bash
