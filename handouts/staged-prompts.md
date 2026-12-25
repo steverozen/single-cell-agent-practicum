@@ -78,7 +78,7 @@ chmod 700 ~/.agentic-sc ~/.agentic-sc/*
 
 The commands below connect the folder for your agent to the container, so you sign in only once. The folder also keeps your conversations with the agent. Anyone who has the files in it can use your account, so do not share them, put them in a repository, or send them with your results. The container does not see the agent logins that you already have on your computer.
 
-**Start the container and the agent.** Use the commands for your agent. The first ones, through `bash`, start the container. Run the last line inside the container, after signing in as described below.
+**Start the container and the agent.** Use the commands for your agent. The first block starts the container. The second starts the agent, inside the container. The first time, read how to sign in to your agent below before you run the second block.
 
 <!-- BEGIN shared/start-command.md: edit that file, then run scripts/sync-handouts.py -->
 Claude Code:
@@ -89,6 +89,11 @@ podman run -it --rm --userns=keep-id --memory 16g \
   -e CLAUDE_CONFIG_DIR=/home/rstudio/.claude \
   -v "$HOME/.agentic-sc/claude:/home/rstudio/.claude" \
   -v "$PWD:/home/rstudio/project" agentic-sc bash
+```
+
+Then, in the container:
+
+```bash
 claude
 ```
 
@@ -99,6 +104,11 @@ cd ~/ms-project        # your project folder
 podman run -it --rm --userns=keep-id --memory 16g \
   -v "$HOME/.agentic-sc/codex:/home/rstudio/.codex" \
   -v "$PWD:/home/rstudio/project" agentic-sc bash
+```
+
+Then, in the container:
+
+```bash
 codex --sandbox danger-full-access --ask-for-approval on-request
 ```
 
@@ -110,6 +120,11 @@ podman run -it --rm --userns=keep-id --memory 16g \
   -v "$(command -v agy):/usr/local/bin/agy:ro" \
   -v "$HOME/.agentic-sc/agy:/home/rstudio/.gemini" \
   -v "$PWD:/home/rstudio/project" agentic-sc bash
+```
+
+Then, in the container:
+
+```bash
 agy
 ```
 <!-- END shared/start-command.md -->
@@ -127,7 +142,12 @@ With Docker, replace `--userns=keep-id` with `--user "$(id -u):$(id -g)"`. With 
 **Sign in to Codex** (we have not yet tested these steps).
 
 1. In the security settings of your ChatGPT account, turn on device code login. In a ChatGPT workspace, an administrator may have to allow it.
-2. In the container, run `codex login --device-auth`. Open the address it prints in your browser, sign in to ChatGPT, and enter the code.
+2. In the container, run the command below. Open the address it prints in your browser, sign in to ChatGPT, and enter the code.
+
+   ```bash
+   codex login --device-auth
+   ```
+
 3. Check with `codex login status`, then start Codex with the command above.
 
 The option `--sandbox danger-full-access` turns off Codex's own sandbox. In our trials that sandbox stopped R from writing its cache files in the container. Without it, Codex can run commands without asking you, so the container is what limits it: it can change only the files in your project folder, its login folder and the container itself, but it can use the internet.
@@ -135,7 +155,12 @@ The option `--sandbox danger-full-access` turns off Codex's own sandbox. In our 
 **Sign in to agy** (we have tested the sign-in on Linux, but not the start command above).
 
 1. agy is not in the image, because Google's terms do not allow us to distribute it. Install it on your computer first. The start command lets the container use that copy. This works only on Linux, because the container cannot run the Mac version.
-2. In the container, run `agy login --no-browser`. Open the address it prints in your browser, sign in with your Google account, and paste the code back.
+2. In the container, run the command below. Open the address it prints in your browser, sign in with your Google account, and paste the code back.
+
+   ```bash
+   agy login --no-browser
+   ```
+
 3. Start agy with `agy`.
 
 **Other agents.** OpenCode is in the image: run `opencode` in the container. The commands above do not save its login. GitHub Copilot CLI is not in the image. [Instructor: say how to run Copilot CLI in it.]
@@ -158,7 +183,7 @@ Do not start Part 2 yet. With a free account, check that `agy usage` still shows
 
 ### How to work
 
-- Send the stages in order, in one continuing session. Copy each prompt block whole into the agent. Copy it from `handouts/staged-prompts.md` in your copy of the repository, or from https://github.com/steverozen/single-cell-agent-practicum/blob/main/handouts/staged-prompts.md, not from a PDF, because the PDF breaks long lines.
+- Send the stages in order, in one continuing session. Copy each prompt block whole into the agent. Use the copy button at the top right of the block.
 - After each stage, read the agent's report for that stage and do the checks listed under it before you go on. If something is wrong, ask the agent to fix it, in your own words.
 - Check each claim with a method different from the one that produced it. Asking the agent whether it is right does not count as a check.
 - Read each permission request before you approve it. In our trials, agents with broad permissions read system logs, restarted jobs so that they would outlive a time limit, and wrote scripts outside the project.
@@ -180,6 +205,11 @@ podman run -it --rm --userns=keep-id --memory 16g \
   -e CLAUDE_CONFIG_DIR=/home/rstudio/.claude \
   -v "$HOME/.agentic-sc/claude:/home/rstudio/.claude" \
   -v "$PWD:/home/rstudio/project" agentic-sc bash
+```
+
+Then, in the container:
+
+```bash
 claude
 ```
 
@@ -190,6 +220,11 @@ cd ~/ms-project        # your project folder
 podman run -it --rm --userns=keep-id --memory 16g \
   -v "$HOME/.agentic-sc/codex:/home/rstudio/.codex" \
   -v "$PWD:/home/rstudio/project" agentic-sc bash
+```
+
+Then, in the container:
+
+```bash
 codex --sandbox danger-full-access --ask-for-approval on-request
 ```
 
@@ -201,6 +236,11 @@ podman run -it --rm --userns=keep-id --memory 16g \
   -v "$(command -v agy):/usr/local/bin/agy:ro" \
   -v "$HOME/.agentic-sc/agy:/home/rstudio/.gemini" \
   -v "$PWD:/home/rstudio/project" agentic-sc bash
+```
+
+Then, in the container:
+
+```bash
 agy
 ```
 <!-- END shared/start-command.md -->
@@ -251,7 +291,11 @@ Then add these lines to the instructions file the agent wrote. They deal up fron
   Do not use /tmp.
 ```
 
-If you use OpenCode, also add: `Use the read tool only on files. List folders with ls.` OpenCode can stop without warning when its read tool is given a folder.
+If you use OpenCode, also add this line, because OpenCode can stop without warning when its read tool is given a folder:
+
+```markdown
+- Use the read tool only on files. List folders with ls.
+```
 
 ### Stage 1: quality control
 

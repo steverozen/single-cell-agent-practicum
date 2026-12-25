@@ -18,7 +18,8 @@ Each handout has two parts. Part 1, the setup, is for participants to do before 
 
 ## Contents
 
-- `handouts/`: one handout for each version. Text that several of them share, such as most of the setup and the command that starts the container, is in `handouts/shared/`. Edit it there, then run `scripts/sync-handouts.py`, which copies it into each file that uses it, because GitHub's markdown cannot include one file in another. `scripts/make-pdfs.sh` makes a PDF of each handout in `build/pdf/`, to email to participants.
+- `handouts/`: one handout for each version. Text that several of them share, such as most of the setup and the command that starts the container, is in `handouts/shared/`. Edit it there, then run `scripts/sync-handouts.py`, which copies it into each file that uses it, because GitHub's markdown cannot include one file in another.
+- `docs/`: each handout as an HTML page, with a Copy button on every command and prompt, published at https://steverozen.github.io/single-cell-agent-practicum/. After editing a handout, run `scripts/make-html.sh`, which rebuilds the pages, and commit them too.
 - `container/`: the `Containerfile` for the image, with R 4.6, Seurat 6.0.1, Claude Code, OpenCode and Codex, and its README.
 - `data/raw/`: the 16 Cell Ranger `.h5` files, one per donor, and `samples.csv`, 142 MB in all.
 - `data/after-qc/`: the starting folder for the low-quota version. It holds the quality control script, its report, and its summary table and plots. An agent (Gemini 4 in agy) wrote them from `data/raw` in one of our trials. `scripts/make-after-qc.sh` builds the filtered object.

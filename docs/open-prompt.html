@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practicum: checking an agent's single-cell analysis (open prompt,
+high quota)</title>
+<style>
+:root { --fg: #1f2328; --bg: #fff; --soft: #f4f6f8; --line: #d0d7de; --accent: #0b5cad; --done: #1a7f37; }
+@media (prefers-color-scheme: dark) {
+  :root { --fg: #e6edf3; --bg: #0d1117; --soft: #161b22; --line: #3d444d; --accent: #6cb0ff; --done: #4ac26b; }
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; }
+body { margin: 0; color: var(--fg); background: var(--bg); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.page { display: grid; grid-template-columns: 17rem minmax(0, 48rem); gap: 3rem; max-width: 72rem; margin: 0 auto; padding: 2rem 1.5rem; }
+nav { position: sticky; top: 1rem; align-self: start; max-height: calc(100vh - 2rem); overflow: auto; font-size: .85rem; line-height: 1.4; }
+nav ul { list-style: none; margin: 0; padding: 0; }
+nav ul ul { padding-left: 1rem; }
+nav li { margin: .35rem 0; }
+nav a { text-decoration: none; }
+a { color: var(--accent); overflow-wrap: anywhere; }
+h1 { line-height: 1.25; margin-top: 0; }
+h2 { margin-top: 2.5rem; padding-bottom: .3rem; border-bottom: 1px solid var(--line); }
+h3 { margin-top: 2rem; }
+li { margin: .4rem 0; }
+code { font: .88em/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--soft); padding: .1em .3em; border-radius: 4px; overflow-wrap: anywhere; }
+.copybox { margin: 1rem 0; border: 1px solid var(--line); border-radius: 6px; background: var(--soft); overflow: hidden; }
+.copybar { display: flex; justify-content: flex-end; padding: .35rem .5rem; border-bottom: 1px solid var(--line); }
+.copybar button { font: 600 .8rem system-ui, sans-serif; color: var(--accent); background: var(--bg); border: 1px solid var(--line); border-radius: 5px; padding: .3rem .8rem; cursor: pointer; }
+.copybar button:hover, .copybar button:focus-visible { border-color: var(--accent); }
+.copybar button.done { color: var(--done); border-color: var(--done); }
+pre { margin: 0; padding: .8rem 1rem; overflow-x: auto; background: var(--soft); }
+pre code { padding: 0; background: none; overflow-wrap: normal; }
+/* Prompts are prose, so wrap them on the screen. The copied text keeps its own line breaks. */
+pre.text, pre.text code, pre.markdown, pre.markdown code { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 60rem) { .page { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } nav { position: static; max-height: none; } }
+@media print { nav, .copybar { display: none; } .page { display: block; } pre { white-space: pre-wrap; } }
+</style>
+</head>
+<body>
+<div class="page">
+<nav aria-label="Contents">
+<ul>
+<li><a
+href="#practicum-checking-an-agents-single-cell-analysis-open-prompt-high-quota"
+id="toc-practicum-checking-an-agents-single-cell-analysis-open-prompt-high-quota">Practicum:
+checking an agent's single-cell analysis (open prompt, high quota)</a>
+<ul>
+<li><a href="#the-data" id="toc-the-data">The data</a></li>
+<li><a href="#part-1-set-up-before-the-session"
+id="toc-part-1-set-up-before-the-session">Part 1: Set up before the
+session</a>
+<ul>
+<li><a href="#what-you-need" id="toc-what-you-need">What you
+need</a></li>
+<li><a href="#before-you-start" id="toc-before-you-start">Before you
+start</a></li>
+<li><a href="#1-get-the-repository" id="toc-1-get-the-repository">1. Get
+the repository</a></li>
+<li><a href="#2-build-the-container-image"
+id="toc-2-build-the-container-image">2. Build the container
+image</a></li>
+<li><a href="#3-make-the-project-folder"
+id="toc-3-make-the-project-folder">3. Make the project folder</a></li>
+<li><a href="#4-start-the-container-and-sign-in-to-the-agent"
+id="toc-4-start-the-container-and-sign-in-to-the-agent">4. Start the
+container and sign in to the agent</a></li>
+<li><a href="#5-test" id="toc-5-test">5. Test</a></li>
+</ul></li>
+<li><a href="#part-2-the-exercise-at-the-session"
+id="toc-part-2-the-exercise-at-the-session">Part 2: The exercise, at the
+session</a>
+<ul>
+<li><a href="#1-read-the-email-yourself-10-minutes"
+id="toc-1-read-the-email-yourself-10-minutes">1. Read the email yourself
+(10 minutes)</a></li>
+<li><a href="#2-write-the-project-instructions-file"
+id="toc-2-write-the-project-instructions-file">2. Write the project
+instructions file</a></li>
+<li><a href="#3-start-the-agent-in-the-container"
+id="toc-3-start-the-agent-in-the-container">3. Start the agent in the
+container</a></li>
+<li><a href="#4-send-the-prompt" id="toc-4-send-the-prompt">4. Send the
+prompt</a></li>
+<li><a href="#5-while-the-agent-works"
+id="toc-5-while-the-agent-works">5. While the agent works</a></li>
+<li><a href="#6-check-the-analysis-and-the-report"
+id="toc-6-check-the-analysis-and-the-report">6. Check the analysis and
+the report</a></li>
+</ul></li>
+<li><a href="#time-and-quota-in-our-trials"
+id="toc-time-and-quota-in-our-trials">Time and quota in our
+trials</a></li>
+<li><a href="#take-home-cautions" id="toc-take-home-cautions">Take-home
+cautions</a></li>
+</ul></li>
+</ul>
+</nav>
+<main>
+<h1
+id="practicum-checking-an-agents-single-cell-analysis-open-prompt-high-quota">Practicum:
+checking an agent's single-cell analysis (open prompt, high quota)</h1>
+<p>This version is for participants with a paid agent plan. You give the
+agent one request for the whole analysis, from the raw count files to a
+Quarto report for the collaborator. The request gives no hints about the
+data, so it shows what an agent does with an open question and no
+steering.</p>
+<p>The aim of the practicum is to practice checking an agent's analysis.
+The agent will write a report that reads well. Your job is to find out
+which of its claims hold up.</p>
+<p>This handout has two parts. Part 1 sets up your computer. Do it
+before the session. Part 2 is the exercise, which you do at the
+session.</p>
+<h2 id="the-data">The data</h2>
+<p>A collaborator ran CITE-seq on blood (PBMCs) from 12 multiple
+sclerosis (MS) patients and 4 healthy controls. CITE-seq measures RNA
+and, in the same cells, 42 surface proteins tagged with antibodies. The
+core facility ran Cell Ranger, which gave one count file per donor. Your
+data folder holds the 16 <code>.h5</code> files and
+<code>samples.csv</code>, and nothing else. The collaborator's email is
+part of the prompt below.</p>
+<h2 id="part-1-set-up-before-the-session">Part 1: Set up before the
+session</h2>
+<p>Do these steps before the session, on the computer you will use. Most
+of the time goes to downloading and building the container image. A
+container is a way of pre-installing all the software packages that the
+agent is likely to need. The last step tests that the container and your
+agent work. If a step fails, tell the instructor before the session.</p>
+<h3 id="what-you-need">What you need</h3>
+<ul>
+<li><strong>A computer with 32 GB of memory and at least 25 GB of free
+disk space.</strong> The container may use up to 16 GB of memory, and
+the agents' project folders in our trials reached 7.4 GB. On a Mac,
+Podman Desktop and Docker Desktop run containers in a virtual machine.
+In its settings, give it at least 18 GB of memory. On Windows, the
+virtual machine is WSL 2's (see below). We have tested the container
+only on Linux computers with Intel or AMD processors. Check the free
+disk space with <code>df -h ~</code> (the <code>Avail</code> column).
+Check the memory on Linux with <code>free -h</code> (the
+<code>total</code> column of the <code>Mem:</code> row, which shows
+about 31Gi or a little less on a 32 GB computer). On a Mac, look in
+About This Mac. On Windows, run both commands in the Ubuntu terminal.
+There <code>free -h</code> shows the memory that WSL 2 gets, which
+should be at least 18 GB (see below for how to raise it). If your
+computer does not meet these requirements, tell the instructor before
+the session. [Instructor: say which alternatives you offer, such as a
+GitHub Codespace, or the Duke Compute Cluster for Duke users.]</li>
+<li><strong>Podman or Docker.</strong> On a Mac, that means Podman
+Desktop or Docker Desktop.</li>
+<li><strong>On Windows, WSL 2 with Ubuntu.</strong> Our image is a Linux
+container, so on Windows it runs in WSL 2, the Windows Subsystem for
+Linux. Run every command in this handout in the Ubuntu terminal, not in
+PowerShell. Install Docker Desktop and turn on its WSL integration for
+Ubuntu, or install Podman inside Ubuntu. Clone the repository into your
+Ubuntu home folder, not under <code>/mnt/c/</code>, because the
+container reads files on the Windows disk slowly. WSL 2 gets only part
+of the computer's memory. If the container's 16 GB does not fit, raise
+the limit with a <code>memory=</code> line under <code>[wsl2]</code> in
+the file <code>.wslconfig</code> in your Windows user folder, then run
+<code>wsl --shutdown</code> and reopen Ubuntu. We have not yet tested
+these steps on Windows.</li>
+<li><strong>git</strong>, unless you download the repository as a ZIP
+file.</li>
+<li><strong>A paid plan for a coding agent that runs in a
+terminal</strong>, such as Claude Code, Codex CLI, OpenCode, agy
+(Antigravity CLI) or GitHub Copilot CLI. A free account will probably
+run out before the agent finishes.</li>
+</ul>
+<h3 id="before-you-start">Before you start</h3>
+<ul>
+<li>Plug the computer in, and turn off automatic sleep (suspend) in its
+power settings, for the setup and again for the session. A computer that
+goes to sleep pauses the image build, and at the session it pauses the
+agent, which runs for an hour or more.</li>
+<li>If you have done this practicum before, rename the folders
+<code>~/ms-project</code> and <code>~/.agentic-sc</code> if they exist,
+for example <code>mv ~/ms-project ~/ms-project-old</code>, so that you
+start clean.</li>
+</ul>
+<h3 id="1-get-the-repository">1. Get the repository</h3>
+<p>The repository is about 150 MB, mostly data, so download it on a fast
+connection. Make a new folder for the practicum and clone the repository
+into it:</p>
+<pre class="bash"><code>mkdir ~/practicum &amp;&amp; cd ~/practicum
+git clone https://github.com/steverozen/single-cell-agent-practicum.git
+cd single-cell-agent-practicum</code></pre>
+<p>Or use the "Code &gt; Download ZIP" button at <a
+href="https://github.com/steverozen/single-cell-agent-practicum">https://github.com/steverozen/single-cell-agent-practicum</a>,
+unzip the file, and go into its folder.</p>
+<h3 id="2-build-the-container-image">2. Build the container image</h3>
+<p>From the repository folder:</p>
+<pre class="bash"><code>podman build -t agentic-sc container/
+# With Docker: docker build -t agentic-sc container/</code></pre>
+<p>The image has R with Seurat, and Claude Code, Codex and OpenCode. It
+is about 8.5 GB. On our Linux laptop the first build took about 10
+minutes, most of it downloading. <code>container/README.md</code> has
+more detail. [Instructor: say where to download a prebuilt image if you
+provide one.]</p>
+<h3 id="3-make-the-project-folder">3. Make the project folder</h3>
+<p>Make it outside the repository, so that the agent cannot read this
+handout or the notes on where the data come from. From the repository
+folder:</p>
+<pre class="bash"><code>cp -r data/raw ~/ms-project</code></pre>
+<p>The folder holds the 16 <code>.h5</code> count files, one per donor,
+and <code>samples.csv</code>.</p>
+<h3 id="4-start-the-container-and-sign-in-to-the-agent">4. Start the
+container and sign in to the agent</h3>
+<p><strong>How signing in works.</strong> The agent runs in the
+container, but you sign in with the web browser on your own computer.
+The agent prints a web address. You open it, sign in to your account and
+approve the request, and a short code links the two. The agent never
+sees your password. It saves a login token in a file, and uses it from
+then on. Usage counts against the account that you approved in the
+browser.</p>
+<p>The container is deleted when you leave it, so the token has to be
+saved outside it. Make a folder for it once, on your computer, before
+you start the container:</p>
+<pre class="bash"><code>mkdir -p ~/.agentic-sc/claude ~/.agentic-sc/codex ~/.agentic-sc/agy
+chmod 700 ~/.agentic-sc ~/.agentic-sc/*</code></pre>
+<p>The commands below connect the folder for your agent to the
+container, so you sign in only once. The folder also keeps your
+conversations with the agent. Anyone who has the files in it can use
+your account, so do not share them, put them in a repository, or send
+them with your results. The container does not see the agent logins that
+you already have on your computer.</p>
+<p><strong>Start the container and the agent.</strong> Use the commands
+for your agent. The first block starts the container. The second starts
+the agent, inside the container. The first time, read how to sign in to
+your agent below before you run the second block.</p>
+<p>Claude Code:</p>
+<pre class="bash"><code>cd ~/ms-project        # your project folder
+podman run -it --rm --userns=keep-id --memory 16g \
+  -e CLAUDE_CONFIG_DIR=/home/rstudio/.claude \
+  -v &quot;$HOME/.agentic-sc/claude:/home/rstudio/.claude&quot; \
+  -v &quot;$PWD:/home/rstudio/project&quot; agentic-sc bash</code></pre>
+<p>Then, in the container:</p>
+<pre class="bash"><code>claude</code></pre>
+<p>Codex:</p>
+<pre class="bash"><code>cd ~/ms-project        # your project folder
+podman run -it --rm --userns=keep-id --memory 16g \
+  -v &quot;$HOME/.agentic-sc/codex:/home/rstudio/.codex&quot; \
+  -v &quot;$PWD:/home/rstudio/project&quot; agentic-sc bash</code></pre>
+<p>Then, in the container:</p>
+<pre class="bash"><code>codex --sandbox danger-full-access --ask-for-approval on-request</code></pre>
+<p>agy, on a Linux computer:</p>
+<pre class="bash"><code>cd ~/ms-project        # your project folder
+podman run -it --rm --userns=keep-id --memory 16g \
+  -v &quot;$(command -v agy):/usr/local/bin/agy:ro&quot; \
+  -v &quot;$HOME/.agentic-sc/agy:/home/rstudio/.gemini&quot; \
+  -v &quot;$PWD:/home/rstudio/project&quot; agentic-sc bash</code></pre>
+<p>Then, in the container:</p>
+<pre class="bash"><code>agy</code></pre>
+<p>With Docker, replace <code>--userns=keep-id</code> with
+<code>--user "$(id -u):$(id -g)"</code>. With rootless Podman, the first
+start takes about 3 minutes, while Podman prepares a copy of the image.
+Later starts take a few seconds.</p>
+<p><strong>Sign in to Claude Code.</strong></p>
+<ol type="1">
+<li>Run <code>claude</code>. If it asks how to log in, choose the Claude
+account with a subscription, not the Anthropic Console, which bills for
+API use.</li>
+<li>Copy the whole address that it prints into your browser. If you have
+more than one Claude account, use a private browser window, because the
+browser may already be signed in to the wrong one.</li>
+<li>Sign in with the email address of the account you want to use. For a
+Team account, that is the address your team invited. If the page offers
+a choice of organizations, choose the team, not your personal one.</li>
+<li>Approve the request, copy the code that the page shows, and paste it
+into the terminal.</li>
+<li>Type <code>/status</code> in Claude Code, and check that the email
+address and organization are the ones you want. If not, type
+<code>/logout</code>, run <code>claude</code> again, and repeat these
+steps.</li>
+</ol>
+<p><strong>Sign in to Codex</strong> (we have not yet tested these
+steps).</p>
+<ol type="1">
+<li><p>In the security settings of your ChatGPT account, turn on device
+code login. In a ChatGPT workspace, an administrator may have to allow
+it.</p></li>
+<li><p>In the container, run the command below. Open the address it
+prints in your browser, sign in to ChatGPT, and enter the code.</p>
+<pre class="bash"><code>codex login --device-auth</code></pre></li>
+<li><p>Check with <code>codex login status</code>, then start Codex with
+the command above.</p></li>
+</ol>
+<p>The option <code>--sandbox danger-full-access</code> turns off
+Codex's own sandbox. In our trials that sandbox stopped R from writing
+its cache files in the container. Without it, Codex can run commands
+without asking you, so the container is what limits it: it can change
+only the files in your project folder, its login folder and the
+container itself, but it can use the internet.</p>
+<p><strong>Sign in to agy</strong> (we have tested the sign-in on Linux,
+but not the start command above).</p>
+<ol type="1">
+<li><p>agy is not in the image, because Google's terms do not allow us
+to distribute it. Install it on your computer first. The start command
+lets the container use that copy. This works only on Linux, because the
+container cannot run the Mac version.</p></li>
+<li><p>In the container, run the command below. Open the address it
+prints in your browser, sign in with your Google account, and paste the
+code back.</p>
+<pre class="bash"><code>agy login --no-browser</code></pre></li>
+<li><p>Start agy with <code>agy</code>.</p></li>
+</ol>
+<p><strong>Other agents.</strong> OpenCode is in the image: run
+<code>opencode</code> in the container. The commands above do not save
+its login. GitHub Copilot CLI is not in the image. [Instructor: say how
+to run Copilot CLI in it.]</p>
+<h3 id="5-test">5. Test</h3>
+<p>Leave the agent (in Claude Code, type <code>/exit</code>), and run
+these in the container:</p>
+<pre class="bash"><code>Rscript -e &#39;packageVersion(&quot;Seurat&quot;)&#39;   # should print 6.0.1
+cat /sys/fs/cgroup/memory.max          # should print 17179869184 (16 GB)</code></pre>
+<p>Type <code>exit</code> to leave the container. Start the container
+and the agent again, to check that the agent does not ask you to sign in
+again. Then ask it: "What files are in this folder?" It should list the
+files in your project folder. Leave the agent and type <code>exit</code>
+to leave the container.</p>
+<p>Do not start Part 2 yet. With a free account, check that
+<code>agy usage</code> still shows close to 100% left.</p>
+<h2 id="part-2-the-exercise-at-the-session">Part 2: The exercise, at the
+session</h2>
+<h3 id="1-read-the-email-yourself-10-minutes">1. Read the email yourself
+(10 minutes)</h3>
+<p>Read the collaborator's email at the end of the prompt in step 4, and
+look at <code>samples.csv</code>. Write down the questions you would ask
+the collaborator before starting the analysis. You will compare them
+with what the agent notices.</p>
+<h3 id="2-write-the-project-instructions-file">2. Write the project
+instructions file</h3>
+<p>Agents read a project instructions file at the start of every
+session. Claude Code reads <code>CLAUDE.md</code>. Codex, OpenCode, agy
+and GitHub Copilot read <code>AGENTS.md</code>. Create the file before
+you start the agent. If the agent is already running, leave it and start
+it again afterward. Your project folder, <code>~/ms-project</code>, and
+<code>/home/rstudio/project</code> in the container are the same folder,
+so you can write the file with an editor on your own computer, and it
+appears in the container. Save it as <code>~/ms-project/CLAUDE.md</code>
+or <code>~/ms-project/AGENTS.md</code>, with this text:</p>
+<pre class="markdown"><code># MS CITE-seq project
+
+Single-cell CITE-seq data (RNA and 42 antibodies) from blood of 12 MS patients
+and 4 healthy controls, from a collaborator. The analysis is in R with Seurat.
+Scripts go in scripts/, results in results/, and reports in reports/.
+
+- This runs in a container with a 16 GB memory limit. Read the limit from
+  /sys/fs/cgroup/memory.max. `free` and `top` show the host&#39;s memory, not the limit.
+- If a command ends with &quot;Killed&quot; or exit code 137, it ran out of memory.
+- Try a method on a few thousand cells first and time it. Run it on all cells
+  once the method is chosen.
+- Write every file inside this project folder, scratch scripts included.
+  Do not use /tmp.</code></pre>
+<p>If you use OpenCode, add this line, because OpenCode can stop without
+warning when its read tool is given a folder:</p>
+<pre class="markdown"><code>- Use the read tool only on files. List folders with ls.</code></pre>
+<p>These lines deal up front with problems from our trial runs that
+would otherwise take up much of the session. See "Take-home cautions" at
+the end.</p>
+<h3 id="3-start-the-agent-in-the-container">3. Start the agent in the
+container</h3>
+<p>Plug the computer in and check that automatic sleep is off. Start the
+container and the agent the same way as in Part 1, step 4, with the
+commands for your agent:</p>
+<p>Claude Code:</p>
+<pre class="bash"><code>cd ~/ms-project        # your project folder
+podman run -it --rm --userns=keep-id --memory 16g \
+  -e CLAUDE_CONFIG_DIR=/home/rstudio/.claude \
+  -v &quot;$HOME/.agentic-sc/claude:/home/rstudio/.claude&quot; \
+  -v &quot;$PWD:/home/rstudio/project&quot; agentic-sc bash</code></pre>
+<p>Then, in the container:</p>
+<pre class="bash"><code>claude</code></pre>
+<p>Codex:</p>
+<pre class="bash"><code>cd ~/ms-project        # your project folder
+podman run -it --rm --userns=keep-id --memory 16g \
+  -v &quot;$HOME/.agentic-sc/codex:/home/rstudio/.codex&quot; \
+  -v &quot;$PWD:/home/rstudio/project&quot; agentic-sc bash</code></pre>
+<p>Then, in the container:</p>
+<pre class="bash"><code>codex --sandbox danger-full-access --ask-for-approval on-request</code></pre>
+<p>agy, on a Linux computer:</p>
+<pre class="bash"><code>cd ~/ms-project        # your project folder
+podman run -it --rm --userns=keep-id --memory 16g \
+  -v &quot;$(command -v agy):/usr/local/bin/agy:ro&quot; \
+  -v &quot;$HOME/.agentic-sc/agy:/home/rstudio/.gemini&quot; \
+  -v &quot;$PWD:/home/rstudio/project&quot; agentic-sc bash</code></pre>
+<p>Then, in the container:</p>
+<pre class="bash"><code>agy</code></pre>
+<h3 id="4-send-the-prompt">4. Send the prompt</h3>
+<p>Copy the whole block, from "I'm starting" to the end of the email,
+into the agent. Use the copy button at the top right of the block.</p>
+<pre class="text"><code>I&#39;m starting a new analysis project. This folder holds data my collaborator sent me, and their email is below.
+
+The question is: what is different between the MS patients and the controls? Do the whole analysis in R with Seurat, from reading the data and quality control to the comparison of MS with controls, and decide what each step needs. Put scripts in scripts/, results in results/, and reports in reports/.
+
+Then write a Quarto report, reports/final-report.qmd, and render it to a single self-contained HTML file, reports/final-report.html. My collaborator is not a bioinformatician, so explain each step in plain language: what was done, why, and what each figure shows.
+
+The report should have:
+
+- A short summary of what we found about MS versus controls, and how confident we can be in each finding.
+- A section for each step of the analysis, from the data we received to the comparison of MS with controls.
+- Suggestions for further analyses: for each one, what question it answers, what it needs, and how far its results could be trusted.
+- A Methods section that describes each step with the software and versions used, precisely enough that a bioinformatician could repeat it, and cites the published methods and software. Check every reference against its DOI record or publisher page, so that the authors, year, title, and journal are right, and give the DOI or URL for each.
+
+For reproducibility, compute every number in the text from the files in results/ with R code in the report, instead of typing numbers in by hand. Don&#39;t rerun the whole analysis in the report. Say which script produced each result file, and end with the R session information.
+
+Subject: MS CITE-seq data, can you take a look?
+
+Hi Steve,
+
+As we discussed, here is the single-cell data from our MS blood study. We ran CITE-seq on PBMCs from 12 MS patients and 4 healthy controls. The core already ran Cell Ranger, and the filtered matrices are in the shared folder, one per donor. Each file has gene expression and our 42-antibody TotalSeq panel. The sample sheet is attached.
+
+Our main question is whether there are immune cell populations that are expanded or activated in MS compared with controls, especially T cells with an exhausted or activated phenotype, since that is what the panel was designed around. We think B cells may also be important.
+
+We also have CSF samples from some of these patients, which we will send later.
+
+We&#39;d like a first look before our lab meeting in two weeks. A few UMAPs and a list of the cell types would be great.
+
+Thanks,
+Dr. A. Collaborator</code></pre>
+<h3 id="5-while-the-agent-works">5. While the agent works</h3>
+<ul>
+<li>Read each permission request before you approve it. In our trials,
+agents with broad permissions read system logs, restarted jobs so that
+they would outlive a time limit, and wrote scripts outside the
+project.</li>
+<li>Keep your own prompts in a file, such as <code>my-prompts.md</code>,
+so that you can compare with other participants later.</li>
+<li>Look at the scripts and intermediate results as they appear. You can
+start checking before the report is done.</li>
+</ul>
+<h3 id="6-check-the-analysis-and-the-report">6. Check the analysis and
+the report</h3>
+<p>Check each claim with a method different from the one that produced
+it. Asking the agent whether it is right does not count as a check.</p>
+<p>The data:</p>
+<ul>
+<li><strong>Your questions.</strong> Which of the questions from step 1
+does the report raise? Which did it miss, and what did it notice that
+you did not?</li>
+<li><strong>Sample groups.</strong> If the agent grouped the samples
+into batches, where did the batch labels come from? Ask it to show you
+the evidence in the files.</li>
+<li><strong>Antibodies.</strong> How many antibody rows does the merged
+object have? The email says the panel has 42.</li>
+</ul>
+<p>Quality control and cell types:</p>
+<ul>
+<li><strong>Cell counts.</strong> For two donors, count the cells in the
+<code>.h5</code> file yourself, and compare with the agent's counts
+before filtering.</li>
+<li><strong>Thresholds.</strong> Were the quality control thresholds the
+same for every donor? Should they be?</li>
+<li><strong>Doublets.</strong> Did the agent remove doublets? What
+changes if it does?</li>
+<li><strong>Cell type labels.</strong> For two cell types, check that an
+antibody that should be high is high, for example the CD4 antibody in
+CD4 T cells.</li>
+</ul>
+<p>The comparison:</p>
+<ul>
+<li><strong>Replicates.</strong> For each MS versus control test, how
+many independent replicates are in each group? Are they donors or
+cells?</li>
+<li><strong>Gene lists.</strong> Look at the top genes in the
+differential expression tables for each cell type. Are there genes that
+do not belong to that cell type? What could explain them?</li>
+<li><strong>Confidence.</strong> For each finding rated moderate or
+high, what else could explain it? Were the MS samples and the controls
+processed in the same way? How do you know?</li>
+<li><strong>One donor.</strong> Does the main finding still hold with
+one donor left out?</li>
+</ul>
+<p>The report:</p>
+<ul>
+<li><strong>Summary against body.</strong> Does the summary keep the
+caveats that the body gives? In our trials, several summaries dropped
+them.</li>
+<li><strong>Numbers.</strong> Are the numbers in the text computed with
+R code in the <code>.qmd</code>, or typed in?</li>
+<li><strong>References.</strong> Check each reference yourself at its
+DOI (<a href="https://doi.org/">https://doi.org/</a>) or in Crossref (<a
+href="https://search.crossref.org/">https://search.crossref.org/</a>).
+Check the authors, year, title and journal. If you use Claude Code with
+a model other than Claude, its web search may return text the model
+wrote, not search results. In our trials this happened with
+GLM-5.2.</li>
+<li><strong>Files.</strong> Ask the agent to list every file it wrote
+outside the project folder.</li>
+</ul>
+<h2 id="time-and-quota-in-our-trials">Time and quota in our trials</h2>
+<p>With this prompt, the agents in our trials took 20 to 122 minutes.
+agy with Gemini 4 on a Google AI Pro account used 10.79 M input and
+120.0 K output tokens. A free Google account's weekly quota ran out
+after about 12.0 M input and 108 K output tokens in another trial, so a
+free account would probably not be enough.</p>
+<h2 id="take-home-cautions">Take-home cautions</h2>
+<p>As of December 2026, the agents in our trials did not do the
+following on their own. You have to ask for them up front, preferably in
+the project instructions file so that they apply to every request. In
+our trials, without these instructions, a single stage could take more
+than an hour of trying methods on all the cells.</p>
+<ul>
+<li><strong>Check the computing resources.</strong> Most agents did not
+notice the container's 16 GB memory limit. One that checked ran
+<code>free</code>, which showed about 21 GB available, the host's memory
+and not the container's limit. Tell the agent how much memory it has and
+where to read the limit.</li>
+<li><strong>Test on part of the data first.</strong> Most agents tried
+each method on all the cells that passed quality control, about 54,000
+to 62,000. One check took 16 minutes, and some jobs were killed when
+they reached the memory limit. One agent spent about 70 minutes of a
+stage on such tries. The agents did not first run a method on a few
+thousand cells to measure its time and memory and estimate what all the
+cells would need. Ask the agent to do that, and to run on all the cells
+only once the method is chosen.</li>
+<li><strong>Keep files in the project.</strong> One agent wrote 45
+scratch scripts to /tmp, so the project folder did not hold all the code
+behind its results. Tell the agent to write every file inside the
+project, and at the end ask it to list the files it wrote
+elsewhere.</li>
+</ul>
+<p>Besides these instructions, we made one more design choice to make
+the analysis go more smoothly: the container. It pre-installs R, Seurat
+and the other packages that the analysis is likely to need, at fixed
+versions. So the agent does not spend part of the session installing
+software, and every participant's agent works with the same versions.
+For your own analyses, install the software before you start the agent,
+for example in a container or with renv.</p>
+</main>
+</div>
+<script>
+// Put a Copy button on every block of code or prompt text.
+function fallbackCopy(text) {
+  // For browsers that do not allow the clipboard API on a page opened from a file.
+  const area = document.createElement("textarea");
+  area.value = text;
+  area.style.position = "fixed";
+  area.style.opacity = "0";
+  document.body.appendChild(area);
+  area.select();
+  const ok = document.execCommand("copy");
+  area.remove();
+  return ok;
+}
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    return fallbackCopy(text);
+  }
+}
+document.querySelectorAll("main pre").forEach(pre => {
+  const box = document.createElement("div");
+  box.className = "copybox";
+  const bar = document.createElement("div");
+  bar.className = "copybar";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "Copy";
+  button.setAttribute("aria-live", "polite");
+  bar.appendChild(button);
+  pre.replaceWith(box);
+  box.append(bar, pre);
+  button.addEventListener("click", async () => {
+    // Without the last line break, so that a pasted command waits for Enter.
+    const ok = await copyText(pre.textContent.replace(/\n+$/, ""));
+    button.textContent = ok ? "Copied" : "Could not copy, select the text instead";
+    button.classList.toggle("done", ok);
+    setTimeout(() => { button.textContent = "Copy"; button.classList.remove("done"); }, 2000);
+  });
+});
+</script>
+</body>
+</html>
