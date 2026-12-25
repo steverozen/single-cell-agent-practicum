@@ -1,0 +1,3 @@
+- A Methods section that describes each step with the software and versions used, precisely enough that a bioinformatician could repeat it, and cites the published methods and software. Check every reference against its DOI record or publisher page, so that the authors, year, title, and journal are right, and give the DOI or URL for each.
+
+For reproducibility, compute every number in the text from the files in results/ with R code in the report, instead of typing numbers in by hand. Don't rerun the whole analysis in the report. Say which script produced each result file, and end with the R session information.

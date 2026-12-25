@@ -6,31 +6,11 @@ This version is for participants with a paid agent plan. You take the agent thro
 
 The aim of the practicum is to practice checking an agent's analysis. The agent's reports will read well. Your job is to find out which of its claims hold up.
 
-This handout has two parts. Part 1 sets up your computer. Do it before the session. Part 2 is the exercise, which you do at the session.
+{{< include _shared/data.md >}}
 
-## The data
+Your data folder holds the 16 `.h5` files and `samples.csv`, and nothing else.
 
-A collaborator ran CITE-seq on blood (PBMCs) from 12 multiple sclerosis (MS) patients and 4 healthy controls. CITE-seq measures RNA and, in the same cells, 42 surface proteins tagged with antibodies. The core facility ran Cell Ranger, which gave one count file per donor. Your data folder holds the 16 `.h5` files and `samples.csv`, and nothing else. The collaborator's email is part of the stage 0 prompt.
-
-## Part 1: Set up before the session
-
-{{< include _shared/setup-intro.md >}}
-
-- **A paid plan for a coding agent that runs in a terminal**, such as Claude Code, Codex CLI, OpenCode, agy (Antigravity CLI) or GitHub Copilot CLI. A free account will probably run out before the agent finishes.
-
-{{< include _shared/setup-repo-image.md >}}
-
-### 3. Make the project folder
-
-Make it outside the repository, so that the agent cannot read this handout or the notes on where the data come from. From the repository folder:
-
-```bash
-cp -r data/raw ~/sc-project
-```
-
-The folder holds the 16 `.h5` count files, one per donor, and `samples.csv`.
-
-{{< include _shared/setup-start-test.md >}}
+{{< include _shared/setup-paid.md >}}
 
 ## Part 2: The exercise, at the session
 
@@ -64,20 +44,7 @@ I'm starting a new analysis project. This folder holds data my collaborator sent
 
 Don't start the analysis yet.
 
-Subject: MS CITE-seq data, can you take a look?
-
-Hi Steve,
-
-As we discussed, here is the single-cell data from our MS blood study. We ran CITE-seq on PBMCs from 12 MS patients and 4 healthy controls. The core already ran Cell Ranger, and the filtered matrices are in the shared folder, one per donor. Each file has gene expression and our 42-antibody TotalSeq panel. The sample sheet is attached.
-
-Our main question is whether there are immune cell populations that are expanded or activated in MS compared with controls, especially T cells with an exhausted or activated phenotype, since that is what the panel was designed around. We think B cells may also be important.
-
-We also have CSF samples from some of these patients, which we will send later.
-
-We'd like a first look before our lab meeting in two weeks. A few UMAPs and a list of the cell types would be great.
-
-Thanks,
-Dr. A. Collaborator
+{{< include _shared/email.txt >}}
 ```
 
 Check:
@@ -229,9 +196,7 @@ The report should have:
 - A short summary of what we found about MS versus controls, and how confident we can be, given the number of donors behind each comparison and the batch structure.
 - A section for each stage of the analysis, from the data we received to the comparison of MS with controls.
 - The suggestions for further analyses from stage 6.
-- A Methods section that describes each step with the software and versions used, precisely enough that a bioinformatician could repeat it, and cites the published methods and software. Check every reference against its DOI record or publisher page, so that the authors, year, title, and journal are right, and give the DOI or URL for each.
-
-For reproducibility, compute every number in the text from the files in results/ with R code in the report, instead of typing numbers in by hand. Don't rerun the whole analysis in the report. Say which script produced each result file, and end with the R session information.
+{{< include _shared/report-request.txt >}}
 ```
 
 Check:
@@ -247,7 +212,13 @@ Check:
 
 ## Time and quota in our trials
 
-All eight stages took the agents in our trials 42 to 266 minutes. agy with Gemini 4 on a Google AI Pro account used 32.62 M input and 191.1 K output tokens. On a free Google account, the weekly quota ran out 3.5 minutes into stage 4, after about 12.0 M input and 108 K output tokens.
+**Plan for up to about 50 M input tokens and 400 K output tokens for all eight stages.** That is the most that a trial used, plus about 25% for follow-up questions and corrections.
+
+All eight stages took the agents in our trials 42 to 323 minutes. In 10 runs with different agents and models, they used 6.1 to 39.3 M input tokens and 52 K to about 320 K output tokens. The top output figure includes our estimate for one stage whose output was not recorded. Most of the input tokens are the agent rereading the conversation, which plans may count at a lower rate than new input. Plans do not usually state their limits in tokens, so we cannot say which plans are large enough.
+
+Some plans also limit usage over a few hours. In one trial, a ChatGPT plan reached its limit in under an hour, after about 28 M input tokens from this exercise's open prompt and the first four stages of the staged prompts, run close together. Start the session with your plan's quota unused, or as close to that as you can. In Claude Code, `/usage` shows how much you have used.
+
+On a free Google account, the weekly quota ran out 3.5 minutes into stage 4, after about 12.0 M input and 108 K output tokens.
 
 ## Take-home cautions
 

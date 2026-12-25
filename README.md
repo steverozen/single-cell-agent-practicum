@@ -12,7 +12,7 @@ It was written for the Duke Discovery AI: AI for Science Practicum.
 |---|---|---|---|---|---|
 | Low quota | [low-quota](https://steverozen.github.io/single-cell-agent-practicum/low-quota.html) | Free | `data/after-qc`: a Seurat object after quality control | Compare MS with controls, and write a one-page summary | 54 minutes |
 | Open prompt | [open-prompt](https://steverozen.github.io/single-cell-agent-practicum/open-prompt.html) | Paid | `data/raw`: the 16 `.h5` files | The whole analysis and a Quarto report, in one request | 20 to 122 minutes |
-| Staged prompts | [staged-prompts](https://steverozen.github.io/single-cell-agent-practicum/staged-prompts.html) | Paid | `data/raw`: the 16 `.h5` files | The same analysis in eight requests, with checks after each | 42 to 266 minutes |
+| Staged prompts | [staged-prompts](https://steverozen.github.io/single-cell-agent-practicum/staged-prompts.html) | Paid | `data/raw`: the 16 `.h5` files | The same analysis in eight requests, with checks after each | 42 to 323 minutes |
 
 Each handout has two parts. Part 1, the setup, is for participants to do before the session. It covers the computer requirements, getting this repository, building the container image (a container is a way of pre-installing all the software packages that the agent is likely to need), making the project folder outside the repository, and a test that the container and the agent work. Part 2, the exercise, has the prompts to copy into the agent, a project instructions file for the agent, the checks to do on the agent's results, and cautions from our trial runs.
 

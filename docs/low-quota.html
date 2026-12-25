@@ -6,6 +6,8 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="author" content="Steven G. Rozen">
+<meta name="dcterms.date" content="2026-12-23">
 
 <title>Practicum: checking an agent’s single-cell analysis (low-quota version)</title>
 <style>
@@ -2239,8 +2241,26 @@ vertical-align: -.125em;
 
 <div class="quarto-title-meta">
 
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Steven G. Rozen </p>
+          </div>
+  </div>
     
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">2026-12-23</p>
+    </div>
+  </div>
   
+    <div>
+    <div class="quarto-title-meta-heading">Modified</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date-modified">2026-12-25</p>
+    </div>
+  </div>
     
   </div>
   
@@ -2254,7 +2274,7 @@ vertical-align: -.125em;
 <p>This handout has two parts. Part 1 sets up your computer. Do it before the session. Part 2 is the exercise, which you do at the session.</p>
 <section id="the-data" class="level2">
 <h2 class="anchored" data-anchor-id="the-data">The data</h2>
-<p>A collaborator ran CITE-seq on blood (PBMCs) from 12 multiple sclerosis (MS) patients and 4 healthy controls. CITE-seq measures RNA and, in the same cells, 42 surface proteins tagged with antibodies. The core facility ran Cell Ranger, which gave one count file per donor. The collaborator’s email is part of the prompt below.</p>
+<p>A collaborator ran CITE-seq on blood (PBMCs) from 12 multiple sclerosis (MS) patients and 4 healthy controls. CITE-seq measures RNA and, in the same cells, 42 surface proteins tagged with antibodies. The core facility ran Cell Ranger, which gave one count file per donor. The collaborator’s email is part of the first prompt in Part 2.</p>
 <p>Your project folder, <code>~/sc-project</code>, which you make in Part 1, is a copy of <code>data/after-qc</code>. It holds:</p>
 <ul>
 <li><code>results/stage1_filtered.rds</code>: a Seurat object with the cells that passed quality control, from all 16 donors. It has an RNA assay, an ADT assay for the antibody data, and donor and condition for each cell.</li>
@@ -2727,7 +2747,8 @@ We also have CSF samples from some of these patients, which we will send later.
 We&#39;d like a first look before our lab meeting in two weeks. A few UMAPs and a list of the cell types would be great.
 
 Thanks,
-Dr. A. Collaborator</code></pre>
+Dr. A. Collaborator
+</code></pre>
 </section>
 <section id="while-the-agent-works" class="level3">
 <h3 class="anchored" data-anchor-id="while-the-agent-works">4. While the agent works</h3>
@@ -2870,7 +2891,7 @@ Dr. A. Collaborator</code></pre>
 <p>Besides these instructions, we made one more design choice to make the analysis go more smoothly: the container. It pre-installs R, Seurat and the other packages that the analysis is likely to need, at fixed versions. So the agent does not spend part of the session installing software, and every participant’s agent works with the same versions. For your own analyses, install the software before you start the agent, for example in a container or with renv.</p>
 </section>
 
-</main>
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" id="quarto-reuse"><h2 class="anchored quarto-appendix-heading">Reuse</h2><div class="quarto-appendix-contents"><div><a rel="license" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></div></div></section><section class="quarto-appendix-contents" id="quarto-copyright"><h2 class="anchored quarto-appendix-heading">Copyright</h2><div class="quarto-appendix-contents"><div>Copyright © 2026 Steven G. Rozen</div></div></section></div></main>
 <!-- /main column -->
 <style>
 .copybox { margin: 1rem 0; border: 1px solid #d0d7de; border-radius: 6px; background: #f6f8fa; overflow: hidden; }

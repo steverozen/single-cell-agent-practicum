@@ -6,11 +6,7 @@ This version is for participants with a free agent account, whose quota is small
 
 The aim of the practicum is to practice checking an agent's analysis. The agent will write a summary that reads well. Your job is to find out which of its claims hold up.
 
-This handout has two parts. Part 1 sets up your computer. Do it before the session. Part 2 is the exercise, which you do at the session.
-
-## The data
-
-A collaborator ran CITE-seq on blood (PBMCs) from 12 multiple sclerosis (MS) patients and 4 healthy controls. CITE-seq measures RNA and, in the same cells, 42 surface proteins tagged with antibodies. The core facility ran Cell Ranger, which gave one count file per donor. The collaborator's email is part of the prompt below.
+{{< include _shared/data.md >}}
 
 Your project folder, `~/sc-project`, which you make in Part 1, is a copy of `data/after-qc`. It holds:
 
@@ -83,20 +79,7 @@ Stop when the comparison is done, and write a short summary in plain language, r
 
 Don't write a Quarto or HTML report, and don't look up references. I'll ask for those later, in a new session.
 
-Subject: MS CITE-seq data, can you take a look?
-
-Hi Steve,
-
-As we discussed, here is the single-cell data from our MS blood study. We ran CITE-seq on PBMCs from 12 MS patients and 4 healthy controls. The core already ran Cell Ranger, and the filtered matrices are in the shared folder, one per donor. Each file has gene expression and our 42-antibody TotalSeq panel. The sample sheet is attached.
-
-Our main question is whether there are immune cell populations that are expanded or activated in MS compared with controls, especially T cells with an exhausted or activated phenotype, since that is what the panel was designed around. We think B cells may also be important.
-
-We also have CSF samples from some of these patients, which we will send later.
-
-We'd like a first look before our lab meeting in two weeks. A few UMAPs and a list of the cell types would be great.
-
-Thanks,
-Dr. A. Collaborator
+{{< include _shared/email.txt >}}
 ```
 
 ### 4. While the agent works
