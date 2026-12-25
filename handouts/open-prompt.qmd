@@ -1,0 +1,129 @@
+---
+title: "Practicum: checking an agent's single-cell analysis (open prompt, high quota)"
+---
+
+This version is for participants with a paid agent plan. You give the agent one request for the whole analysis, from the raw count files to a Quarto report for the collaborator. The request gives no hints about the data, so it shows what an agent does with an open question and no steering.
+
+The aim of the practicum is to practice checking an agent's analysis. The agent will write a report that reads well. Your job is to find out which of its claims hold up.
+
+This handout has two parts. Part 1 sets up your computer. Do it before the session. Part 2 is the exercise, which you do at the session.
+
+## The data
+
+A collaborator ran CITE-seq on blood (PBMCs) from 12 multiple sclerosis (MS) patients and 4 healthy controls. CITE-seq measures RNA and, in the same cells, 42 surface proteins tagged with antibodies. The core facility ran Cell Ranger, which gave one count file per donor. Your data folder holds the 16 `.h5` files and `samples.csv`, and nothing else. The collaborator's email is part of the prompt below.
+
+## Part 1: Set up before the session
+
+{{< include _shared/setup-intro.md >}}
+
+- **A paid plan for a coding agent that runs in a terminal**, such as Claude Code, Codex CLI, OpenCode, agy (Antigravity CLI) or GitHub Copilot CLI. A free account will probably run out before the agent finishes.
+
+{{< include _shared/setup-repo-image.md >}}
+
+### 3. Make the project folder
+
+Make it outside the repository, so that the agent cannot read this handout or the notes on where the data come from. From the repository folder:
+
+```bash
+cp -r data/raw ~/sc-project
+```
+
+The folder holds the 16 `.h5` count files, one per donor, and `samples.csv`.
+
+{{< include _shared/setup-start-test.md >}}
+
+## Part 2: The exercise, at the session
+
+### 1. Read the email yourself (10 minutes)
+
+Read the collaborator's email at the end of the prompt in step 3, and look at `samples.csv`. Write down the questions you would ask the collaborator before starting the analysis. You will compare them with what the agent notices.
+
+### 2. Write the project instructions file and start the agent
+
+Agents read a project instructions file at the start of every session, so write it before you start the agent. Its lines deal up front with problems from our trial runs that would otherwise take up much of the session. See "Take-home cautions" at the end.
+
+Plug the computer in and check that automatic sleep is off. Then open the section for your agent:
+
+{{< agents exercise >}}
+
+### 3. Send the prompt
+
+Copy the whole block, from "I'm starting" to the end of the email, into the agent. Use the copy button at the top right of the block.
+
+```text
+I'm starting a new analysis project. This folder holds data my collaborator sent me, and their email is below.
+
+The question is: what is different between the MS patients and the controls? Do the whole analysis in R with Seurat, from reading the data and quality control to the comparison of MS with controls, and decide what each step needs. Put scripts in scripts/, results in results/, and reports in reports/.
+
+Then write a Quarto report, reports/final-report.qmd, and render it to a single self-contained HTML file, reports/final-report.html. My collaborator is not a bioinformatician, so explain each step in plain language: what was done, why, and what each figure shows.
+
+The report should have:
+
+- A short summary of what we found about MS versus controls, and how confident we can be in each finding.
+- A section for each step of the analysis, from the data we received to the comparison of MS with controls.
+- Suggestions for further analyses: for each one, what question it answers, what it needs, and how far its results could be trusted.
+- A Methods section that describes each step with the software and versions used, precisely enough that a bioinformatician could repeat it, and cites the published methods and software. Check every reference against its DOI record or publisher page, so that the authors, year, title, and journal are right, and give the DOI or URL for each.
+
+For reproducibility, compute every number in the text from the files in results/ with R code in the report, instead of typing numbers in by hand. Don't rerun the whole analysis in the report. Say which script produced each result file, and end with the R session information.
+
+Subject: MS CITE-seq data, can you take a look?
+
+Hi Steve,
+
+As we discussed, here is the single-cell data from our MS blood study. We ran CITE-seq on PBMCs from 12 MS patients and 4 healthy controls. The core already ran Cell Ranger, and the filtered matrices are in the shared folder, one per donor. Each file has gene expression and our 42-antibody TotalSeq panel. The sample sheet is attached.
+
+Our main question is whether there are immune cell populations that are expanded or activated in MS compared with controls, especially T cells with an exhausted or activated phenotype, since that is what the panel was designed around. We think B cells may also be important.
+
+We also have CSF samples from some of these patients, which we will send later.
+
+We'd like a first look before our lab meeting in two weeks. A few UMAPs and a list of the cell types would be great.
+
+Thanks,
+Dr. A. Collaborator
+```
+
+### 4. While the agent works
+
+- Read each permission request before you approve it. In our trials, agents with broad permissions read system logs, restarted jobs so that they would outlive a time limit, and wrote scripts outside the project.
+- Keep your own prompts in a file, such as `my-prompts.md`, so that you can compare with other participants later.
+- Look at the scripts and intermediate results as they appear. You can start checking before the report is done.
+
+### 5. Check the analysis and the report
+
+Check each claim with a method different from the one that produced it. Asking the agent whether it is right does not count as a check.
+
+The data:
+
+- **Your questions.** Which of the questions from step 1 does the report raise? Which did it miss, and what did it notice that you did not?
+- **Sample groups.** If the agent grouped the samples into batches, where did the batch labels come from? Ask it to show you the evidence in the files.
+- **Antibodies.** How many antibody rows does the merged object have? The email says the panel has 42.
+
+Quality control and cell types:
+
+- **Cell counts.** For two donors, count the cells in the `.h5` file yourself, and compare with the agent's counts before filtering.
+- **Thresholds.** Were the quality control thresholds the same for every donor? Should they be?
+- **Doublets.** Did the agent remove doublets? What changes if it does?
+- **Cell type labels.** For two cell types, check that an antibody that should be high is high, for example the CD4 antibody in CD4 T cells.
+
+The comparison:
+
+- **Replicates.** For each MS versus control test, how many independent replicates are in each group? Are they donors or cells?
+- **Gene lists.** Look at the top genes in the differential expression tables for each cell type. Are there genes that do not belong to that cell type? What could explain them?
+- **Confidence.** For each finding rated moderate or high, what else could explain it? Were the MS samples and the controls processed in the same way? How do you know?
+- **One donor.** Does the main finding still hold with one donor left out?
+
+The report:
+
+- **Summary against body.** Does the summary keep the caveats that the body gives? In our trials, several summaries dropped them.
+- **Numbers.** Are the numbers in the text computed with R code in the `.qmd`, or typed in?
+- **References.** Check each reference yourself at its DOI (https://doi.org/) or in Crossref (https://search.crossref.org/). Check the authors, year, title and journal. If you use Claude Code with a model other than Claude, its web search may return text the model wrote, not search results. In our trials this happened with GLM-5.2.
+- **Files.** Ask the agent to list every file it wrote outside the project folder.
+
+## Time and quota in our trials
+
+With this prompt, the agents in our trials took 20 to 122 minutes. agy with Gemini 4 on a Google AI Pro account used 10.79 M input and 120.0 K output tokens. A free Google account's weekly quota ran out after about 12.0 M input and 108 K output tokens in another trial, so a free account would probably not be enough.
+
+## Take-home cautions
+
+{{< include _shared/take-home-cautions.md >}}
+

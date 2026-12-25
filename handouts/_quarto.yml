@@ -1,0 +1,37 @@
+# The handouts. Render them all with: quarto render handouts
+# The pages go to docs/, which GitHub Pages publishes from the main branch.
+#
+# Text that several handouts share is in handouts/_shared/, and the handouts
+# pull it in with {{< include >}}. The folded sections for each agent come
+# from the {{< agents >}} shortcode in agents.lua, which fills one template
+# for every agent.
+project:
+  type: default
+  output-dir: ../docs
+  render:
+    - index.qmd
+    - open-prompt.qmd
+    - staged-prompts.qmd
+    - low-quota.qmd
+
+lang: en
+engine: markdown
+shortcodes:
+  - agents.lua
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    grid:
+      body-width: 950px
+    embed-resources: true
+    link-external-newwindow: true
+    highlight-style: github
+    # copy-buttons.html adds the Copy buttons instead of Quarto, so that they
+    # always show and leave comments out of the copied commands.
+    code-copy: false
+    code-overflow: wrap
+    include-after-body: copy-buttons.html

@@ -1,0 +1,67 @@
+<style>
+.copybox { margin: 1rem 0; border: 1px solid #d0d7de; border-radius: 6px; background: #f6f8fa; overflow: hidden; }
+.copybar { display: flex; justify-content: flex-end; padding: .3rem .5rem; border-bottom: 1px solid #d0d7de; }
+.copybar button { font: 600 .8rem system-ui, sans-serif; color: #0b5cad; background: #fff; border: 1px solid #d0d7de; border-radius: 5px; padding: .25rem .8rem; }
+.copybar button:hover, .copybar button:focus-visible { border-color: #0b5cad; }
+.copybar button.done { color: #1a7f37; border-color: #1a7f37; }
+.copybox pre { margin: 0; padding: .7rem 1rem; border: 0; background: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+.copybox div.sourceCode, .copybox pre, .copybox pre code { background: none !important; }
+.copybox div.sourceCode { margin: 0; border: 0; }
+.copybox pre code { font-size: .8rem; }
+</style>
+<script>
+// Put a Copy button on every block of code or prompt text.
+function fallbackCopy(text) {
+  // For browsers that do not allow the clipboard API on a page opened from a file.
+  const area = document.createElement("textarea");
+  area.value = text;
+  area.style.position = "fixed";
+  area.style.opacity = "0";
+  document.body.appendChild(area);
+  area.select();
+  const ok = document.execCommand("copy");
+  area.remove();
+  return ok;
+}
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    return fallbackCopy(text);
+  }
+}
+// What the button copies. In commands, leave out the comment lines, because the
+// Mac's shell, zsh, does not accept comments typed at its prompt. Keep the lines
+// after "<<", which are the content of a file. Leave out the last line break, so
+// that the last command waits for Enter.
+function textToCopy(pre) {
+  let lines = pre.textContent.replace(/\n+$/, "").split("\n");
+  if (pre.classList.contains("bash")) {
+    const found = lines.findIndex(line => line.includes("<<"));
+    const end = found < 0 ? lines.length : found;
+    lines = lines.filter((line, i) => i > end || !/^\s*#/.test(line));
+  }
+  return lines.join("\n");
+}
+document.querySelectorAll("main pre").forEach(pre => {
+  const block = pre.closest("div.sourceCode") || pre;
+  const box = document.createElement("div");
+  box.className = "copybox";
+  const bar = document.createElement("div");
+  bar.className = "copybar";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "Copy";
+  button.setAttribute("aria-live", "polite");
+  bar.appendChild(button);
+  block.replaceWith(box);
+  box.append(bar, block);
+  button.addEventListener("click", async () => {
+    const ok = await copyText(textToCopy(pre));
+    button.textContent = ok ? "Copied" : "Could not copy, select the text instead";
+    button.classList.toggle("done", ok);
+    setTimeout(() => { button.textContent = "Copy"; button.classList.remove("done"); }, 2000);
+  });
+});
+</script>

@@ -1,0 +1,13 @@
+# MS CITE-seq project
+
+Single-cell CITE-seq data (RNA and 42 antibodies) from blood of 12 MS patients
+and 4 healthy controls, from a collaborator. The analysis is in R with Seurat.
+Scripts go in scripts/, results in results/, and reports in reports/.
+
+- This runs in a container with a 16 GB memory limit. Read the limit from
+  /sys/fs/cgroup/memory.max. `free` and `top` show the host's memory, not the limit.
+- If a command ends with "Killed" or exit code 137, it ran out of memory.
+- Try a method on a few thousand cells first and time it. Run it on all cells
+  once the method is chosen.
+- Write every file inside this project folder, scratch scripts included.
+  Do not use /tmp.

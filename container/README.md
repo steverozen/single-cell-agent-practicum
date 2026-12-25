@@ -85,7 +85,7 @@ saved in that folder, readable only by you. Then start the container with
 the same two folders mounted, plus the project:
 
 ```bash
-cd ~/ms-project
+cd ~/sc-project
 podman run -it --rm --userns=keep-id --user "$(id -u):$(id -g)" \
   -e HOME=/home/rstudio --memory 16g \
   -v "$(command -v agy):/usr/local/bin/agy:ro" \

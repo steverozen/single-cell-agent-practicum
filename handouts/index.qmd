@@ -1,0 +1,12 @@
+---
+title: "Practicum: checking an agent's single-cell analysis (DRAFT)"
+toc: false
+---
+
+Use the handout that your instructor assigned. Do Part 1, the setup, before the session.
+
+- [Open prompt](open-prompt.html): one request for the whole analysis. Needs a paid agent plan.
+- [Staged prompts](staged-prompts.html): the analysis in eight stages. Needs a paid agent plan.
+- [Low quota](low-quota.html): starts after quality control, for free agent accounts.
+
+The data, the container and the source of the handouts are at <https://github.com/steverozen/single-cell-agent-practicum>.
